@@ -56,6 +56,7 @@ func load_case() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.dialogue_origin = "http://127.0.0.1:1"
+	game.offline_mode = true
 	game.dialogue_timeout = 0.20
 
 func key_event(code: Key, pressed: bool) -> void:

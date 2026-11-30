@@ -7,6 +7,7 @@ const Pages = preload("res://case_pages.gd")
 const Plate = preload("res://inspection_plate.gd")
 const Comic = preload("res://comic.gd")
 const Neighbourhood = preload("res://neighbourhood.gd")
+const ClassSession = preload("res://class_session.gd")
 const SAVE_FILE := "user://last_seen_case_v1.json"
 const JOURNAL_TABS := ["clues","people","notes","language","settings"]
 
@@ -31,7 +32,11 @@ var entry: LineEdit
 var note_timer: Timer
 var last_seen_art := ""
 var dialogue_origin := "http://127.0.0.1:8874"
-var dialogue_timeout := 20.0
+var dialogue_timeout := 50.0
+var class_mode := false
+var offline_mode := false
+var classroom := ClassSession.new()
+var session_notice := ""
 var pages = Pages.new()
 var reviewing := false
 var review_page := 0
@@ -43,7 +48,13 @@ func say(en: String, no: String) -> String:
 func _ready() -> void:
 	if OS.has_feature("web"):
 		var host := str(JavaScriptBridge.eval("window.location.hostname")).to_lower()
-		dialogue_origin = str(JavaScriptBridge.eval("window.location.origin")) if host in ["localhost","127.0.0.1","[::1]"] else ""
+		class_mode = host not in ["localhost","127.0.0.1","[::1]"]
+		if class_mode:
+			dialogue_origin = str(JavaScriptBridge.eval("typeof window.LAST_SEEN_API_ORIGIN === 'string' ? window.LAST_SEEN_API_ORIGIN : ''")).strip_edges().trim_suffix("/")
+			if not dialogue_origin.begins_with("https://"): dialogue_origin = ""
+		else:
+			dialogue_origin = str(JavaScriptBridge.eval("window.location.origin"))
+	if class_mode: classroom.restore(dialogue_origin)
 	var tree_root := get_tree().root
 	var raw: Variant = null
 	if FileAccess.file_exists(SAVE_FILE):
@@ -55,6 +66,7 @@ func _ready() -> void:
 		Story.migrate(state)
 		if state.scene not in ["home","ending"] and not state.has("street_pos"):
 			Neighbourhood.place_at(state,state.scene)
+	if not class_mode: offline_mode = bool(state.get("offline_dialogue",false))
 	if tree_root.get_meta("replay",false):
 		state = new_playthrough(tree_root.get_meta("keep_notes",false))
 	reviewing = tree_root.get_meta("review_prologue",false) and state.scene != "home"
@@ -68,7 +80,6 @@ func _ready() -> void:
 	note_timer.wait_time = 0.35
 	note_timer.timeout.connect(save)
 	add_child(note_timer)
-	_recover_unanswered()
 	compact = size.x / maxf(size.y,1.0) < 1.14
 	resized.connect(_resized)
 	paint()
@@ -476,6 +487,9 @@ func talk(actor: String) -> void:
 	active_actor = actor
 	notice = ""
 	draft = ""
+	var retry := _pending_index(actor)
+	if retry >= 0: draft = str(state.log[retry].text)
+	session_notice = ""
 	paint()
 
 func end_chat() -> void:
@@ -548,12 +562,28 @@ func _conversation() -> void:
 		words.add_child(UI.label(say("YOU → IBEN","DU → IBEN") if not exchange.is_empty() else say("YOU","DU"),13,UI.LIME))
 		words.add_child(UI.label(str(t.text),18))
 		if t.get("pending",false):
-			convo.add_child(UI.label(who + say(" is thinking…"," tenker …"),18,UI.MUTED))
+			var waiting: bool = busy and is_instance_valid(connected_request) and t.actor == active_actor
+			convo.add_child(UI.label(who + say(" is thinking…"," tenker …") if waiting else say("Awaiting reply. Your message is saved.","Venter på svar. Meldingen din er lagret."),18,UI.MUTED))
+			continue
+		if t.get("unanswered",false):
+			convo.add_child(UI.label(say("Saved without a reply.","Lagret uten svar."),16,UI.MUTED))
 			continue
 		convo.add_child(UI.label(str(t.get("reply","")),19))
+		var source: String = t.get("reply_source","")
+		if source == "authored": convo.add_child(UI.label(say("Story scene","Manusscene"),14,UI.MUTED))
+		elif source == "local": convo.add_child(UI.label(say("Written game dialogue","Skrevet spilldialog"),14,UI.MUTED))
 		var owner := "Iben · " if not exchange.is_empty() else ""
 		convo.add_child(UI.label(owner + say("Trust ","Tillit ") + signed_value(int(t.get("delta",0))) + say("   ·   Liking ","   ·   Sympati ") + signed_value(int(t.get("liking",0))) + "   ·   +%d XP" % int(t.get("points",0)),15,UI.APRICOT))
 	if notice != "": message_card(convo,notice,UI.LIME)
+	if class_mode and not classroom.active(dialogue_origin):
+		_class_controls()
+		_scroll_chat(weakref(chat_scroller))
+		return
+	if offline_mode:
+		rail.add_child(UI.label(say("Offline · written game dialogue","Frakoblet · skrevet spilldialog"),15,UI.APRICOT))
+	var retry_index := _pending_index(active_actor)
+	if retry_index >= 0 and not busy:
+		rail.add_child(UI.label(_failure_text(str(state.log[retry_index].get("problem","retry"))),16,UI.APRICOT))
 	var write := UI.row(rail,6)
 	entry = LineEdit.new()
 	entry.name = "ChatInput"
@@ -566,7 +596,10 @@ func _conversation() -> void:
 	entry.text_changed.connect(func(value): draft = value)
 	entry.text_submitted.connect(send_turn)
 	write.add_child(entry)
-	var send := UI.button(say("Send","Send"),func(): send_turn(entry.text),true)
+	var label := say("Send","Send")
+	if retry_index >= 0:
+		label = say("Send anew","Send på nytt") if state.log[retry_index].get("problem") == "processed" else say("Retry","Prøv igjen")
+	var send := UI.button(label,func(): send_turn(entry.text),true)
 	send.name = "ChatSend"
 	send.disabled = busy
 	write.add_child(send)
@@ -590,11 +623,127 @@ func related_evidence(actor: String) -> Array:
 		if actor == "iben" or evidence.id in ids.get(actor,[]): result.append(evidence)
 	return result
 
+func _class_controls() -> void:
+	if dialogue_origin.is_empty():
+		rail.add_child(UI.label(say("The class dialogue service is not configured. Your case is saved; you can keep exploring.","Spillets klassetjeneste er ikke satt opp. Saken er lagret, og du kan fortsette å utforske."),18,UI.APRICOT))
+		return
+	rail.add_child(UI.label(say("Ask your teacher for the class code to talk to the residents. Your message and recent conversation are sent to the AI service.","Be læreren om klassekoden for å snakke med personene. Meldingen og tidligere replikker sendes til KI-tjenesten."),17))
+	if not session_notice.is_empty(): rail.add_child(UI.label(_failure_text(session_notice),16,UI.APRICOT))
+	var row := UI.row(rail,6)
+	var field := LineEdit.new()
+	field.name = "ClassCode"
+	UI.edit(field)
+	field.secret = true
+	field.max_length = 160
+	field.editable = not busy
+	field.placeholder_text = say("Class code","Klassekode")
+	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	field.text_submitted.connect(join_class)
+	row.add_child(field)
+	var submit := UI.button(say("Join class","Bli med"),func(): join_class(field.text),true)
+	submit.name = "JoinClass"
+	submit.disabled = busy
+	row.add_child(submit)
+
+func _failure_text(problem: String) -> String:
+	match problem:
+		"wrong_code": return say("That class code was not accepted. Check it with your teacher.","Klassekoden ble ikke godkjent. Sjekk den med læreren.")
+		"expired": return say("Your class session ended. Enter the code again to resume.","Klasseøkten er utløpt. Skriv inn koden igjen for å fortsette.")
+		"limit": return say("The class service has reached a limit. Wait a little, or check with your teacher.","Klassetjenesten har nådd en grense. Vent litt, eller spør læreren.")
+		"processed": return say("The service processed this message, but its reply could not be recovered. Sending anew makes a new AI request.","Tjenesten behandlet meldingen, men svaret kunne ikke hentes. Sender du på nytt, gjør du en ny KI-forespørsel.")
+		"busy": return say("Your previous request is still being processed. Try again shortly.","Tjenesten arbeider fortsatt med forrige melding. Prøv igjen om litt.")
+		"session_network": return say("Could not connect to the class. Check your connection and try again.","Fikk ikke kontakt med klassen. Sjekk forbindelsen og prøv igjen.")
+		"offline_server": return say("The local server has no live AI reply. Retry, or choose written offline dialogue in Settings.","Den lokale tjeneren har ikke noe svar fra KI. Prøv igjen, eller velg skrevet, frakoblet dialog i Innstillinger.")
+		_: return say("No AI reply arrived. Your message is saved. You can retry or edit it.","Det kom ikke noe svar fra KI. Meldingen din er lagret. Du kan prøve igjen eller endre den.")
+
+func join_class(code: String) -> void:
+	if not class_mode or busy or dialogue_origin.is_empty() or code.strip_edges().is_empty(): return
+	busy = true
+	session_notice = ""
+	var request := HTTPRequest.new()
+	add_child(request)
+	request.timeout = 20
+	request.request_completed.connect(_session_response.bind(request),CONNECT_ONE_SHOT)
+	var err := request.request(dialogue_origin + "/api/session",["Content-Type: application/json"],HTTPClient.METHOD_POST,JSON.stringify({"code":code.strip_edges()}))
+	if err != OK: _session_response(HTTPRequest.RESULT_CANT_CONNECT,0,PackedStringArray(),PackedByteArray(),request)
+	else: paint()
+
+func _session_response(result: int, code: int, _headers: PackedStringArray, bytes: PackedByteArray, request: HTTPRequest) -> void:
+	request.queue_free()
+	busy = false
+	var data: Variant = JSON.parse_string(bytes.get_string_from_utf8()) if not bytes.is_empty() else null
+	if result == HTTPRequest.RESULT_SUCCESS and code == 200 and data is Dictionary and classroom.accept(dialogue_origin,data):
+		session_notice = ""
+	elif code in [401,403]:
+		session_notice = "wrong_code"
+	elif code == 429:
+		session_notice = "limit"
+	else:
+		session_notice = "session_network"
+	paint()
+	if classroom.active(dialogue_origin) and is_instance_valid(entry): focus_soon(entry)
+
+func _pending_index(actor: String) -> int:
+	for i in range(state.log.size()-1,-1,-1):
+		var item: Dictionary = state.log[i]
+		if item.get("actor","") == actor and item.get("pending",false): return i
+	return -1
+
 func send_turn(text_value: String) -> void:
 	var raw := text_value.strip_edges()
 	if raw == "" or busy or active_actor == "": return
+	var turn_index := _pending_index(active_actor)
+	if turn_index >= 0 and state.log[turn_index].text != raw:
+		var old: Dictionary = state.log[turn_index]
+		old.pending = false
+		old.unanswered = true
+		old.erase("request")
+		turn_index = -1
+	var retrying := turn_index >= 0
+	var location: String = "street" if state.get("view","inspect") == "street" else state.scene
+	if not retrying:
+		var item := {"kind":"dialogue","actor":active_actor,"speaker":Story.name_of(active_actor,state.lang),"scene":location,"text":raw,"pending":true,"lang":state.lang,"request_id":Crypto.new().generate_random_bytes(16).hex_encode()}
+		state.log.append(item)
+		turn_index = state.log.size()-1
+	var turn: Dictionary = state.log[turn_index]
+	if turn.get("problem","") == "processed" or str(turn.get("request_id","")).is_empty():
+		turn.request_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	var request_data: Dictionary = turn.get("request",{})
+	if request_data.is_empty():
+		request_data = {"actor":active_actor,"scene":turn.scene,"text":raw,"lang":turn.lang,"flags":state.flags.duplicate(),"history":_dialogue_history(raw),"trust":int(state.trust.get(active_actor,0))}
+	request_data.request_id = turn.request_id
+	turn.request = request_data
+	turn.erase("problem")
+	draft = raw
+	notice = ""
+	if class_mode and not classroom.active(dialogue_origin):
+		session_notice = "expired" if not classroom.token.is_empty() else ""
+		save()
+		paint()
+		return
+	busy = true
+	save()
+	if offline_mode and not class_mode:
+		_finish_turn(turn_index,Story.fallback(state,active_actor,raw))
+		draft = ""
+		busy = false
+		save()
+		paint()
+		return
+	connected_request = HTTPRequest.new()
+	add_child(connected_request)
+	connected_request.timeout = dialogue_timeout
+	connected_request.request_completed.connect(_response.bind(turn_index),CONNECT_ONE_SHOT)
+	var headers := PackedStringArray(["Content-Type: application/json"])
+	if class_mode: headers.append("Authorization: Bearer " + classroom.token)
+	var error := connected_request.request(dialogue_origin + "/api/dialogue",headers,HTTPClient.METHOD_POST,JSON.stringify(request_data))
+	if error != OK: _response(HTTPRequest.RESULT_CANT_CONNECT,0,PackedStringArray(),PackedByteArray(),turn_index)
+	else: paint()
+
+func _dialogue_history(raw: String) -> Array:
 	var history := []
 	for t in state.log:
+		if t.get("pending",false) or t.get("unanswered",false): continue
 		var exchange: Dictionary = t.get("companion",{})
 		if not exchange.is_empty():
 			if exchange.witness == active_actor:
@@ -607,27 +756,7 @@ func send_turn(text_value: String) -> void:
 		if t.get("kind","") != "dialogue" or t.get("actor","") != active_actor: continue
 		history.append({"speaker":"player","text":t.text})
 		if t.get("reply","") != "": history.append({"speaker":active_actor,"text":t.reply})
-	if history.size() > 24: history = recalled_history(history,raw)
-	var request_id := Crypto.new().generate_random_bytes(16).hex_encode()
-	var location: String = "street" if state.get("view","inspect") == "street" else state.scene
-	var request_data := {"actor":active_actor,"scene":location,"text":raw,"lang":state.lang,"flags":state.flags,"history":history,"trust":int(state.trust.get(active_actor,0)),"request_id":request_id}
-	var item := {"kind":"dialogue","actor":active_actor,"speaker":Story.name_of(active_actor,state.lang),"scene":location,"text":raw,"pending":true,"lang":state.lang,"request_id":request_id}
-	state.log.append(item)
-	var turn_index: int = state.log.size()-1
-	draft = ""
-	notice = ""
-	busy = true
-	save()
-	if dialogue_origin.is_empty():
-		_response(HTTPRequest.RESULT_SUCCESS, 0, PackedStringArray(), PackedByteArray(), turn_index)
-		return
-	paint()
-	connected_request = HTTPRequest.new()
-	add_child(connected_request)
-	connected_request.timeout = dialogue_timeout
-	connected_request.request_completed.connect(_response.bind(turn_index),CONNECT_ONE_SHOT)
-	var error := connected_request.request(dialogue_origin + "/api/dialogue",["Content-Type: application/json"],HTTPClient.METHOD_POST,JSON.stringify(request_data))
-	if error != OK: _response(HTTPRequest.RESULT_CANT_CONNECT,0,PackedStringArray(),PackedByteArray(),turn_index)
+	return recalled_history(history,raw) if history.size() > 24 else history
 
 func recalled_history(full: Array, question: String) -> Array:
 	var cut := full.size()-20
@@ -651,12 +780,23 @@ func recalled_history(full: Array, question: String) -> Array:
 func _response(result: int, code: int, _headers: PackedStringArray, bytes: PackedByteArray, index: int) -> void:
 	if not busy or index < 0 or index >= state.log.size(): return
 	var t: Dictionary = state.log[index]
-	var data: Variant = null
-	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
-		data = JSON.parse_string(bytes.get_string_from_utf8())
-	if not data is Dictionary or str(data.get("reply","")).strip_edges() == "":
-		data = Story.fallback(state,t.actor,t.text)
-	_finish_turn(index,data)
+	var parsed: Variant = JSON.parse_string(bytes.get_string_from_utf8()) if not bytes.is_empty() else null
+	var data: Dictionary = parsed if parsed is Dictionary else {}
+	var reply_ok := result == HTTPRequest.RESULT_SUCCESS and code == 200 and not str(data.get("reply","")).strip_edges().is_empty()
+	var source: String = data.get("reply_source","" if class_mode else "ai")
+	if reply_ok and data.get("mode","") == "ai" and source in ["ai","authored"]:
+		_finish_turn(index,data)
+		draft = ""
+	else:
+		draft = t.text
+		if class_mode and code in [401,403]:
+			classroom.clear()
+			session_notice = "expired"
+			t.problem = "retry"
+		elif code == 429: t.problem = "limit"
+		elif code == 409: t.problem = "processed" if data.get("code") == "already_processed" else "busy"
+		elif not class_mode and reply_ok: t.problem = "offline_server"
+		else: t.problem = "retry"
 	if is_instance_valid(connected_request): connected_request.queue_free()
 	connected_request = null
 	busy = false
@@ -694,16 +834,12 @@ func _finish_turn(index: int, response: Dictionary) -> void:
 		item.points = roundi(float(item.words)*float(item.quality))
 	item["clue"] = new_clue if learned else ""
 	item["pending"] = false
+	item.erase("request")
+	item.erase("problem")
 	state.trust[actor] = clampi(int(state.trust.get(actor,0))+int(item.delta),-30,30)
 	state.liking[actor] = clampi(int(state.liking.get(actor,0))+int(item.liking),-30,30)
 	state.xp = int(state.xp) + int(item.points)
 	state.log[index] = item
-
-func _recover_unanswered() -> void:
-	for i in range(state.log.size()):
-		var t: Dictionary = state.log[i]
-		if t.get("kind","") == "dialogue" and t.get("pending",false):
-			_finish_turn(i,Story.fallback(state,str(t.actor),str(t.text)))
 
 func add_turn(scene_id: String, who: String, raw: String, reply: String, data: Dictionary, kind: String) -> void:
 	var item := {"kind":kind,"scene":scene_id,"speaker":who,"text":raw,"reply":reply,"lang":state.lang}

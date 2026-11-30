@@ -7,7 +7,7 @@
 canvas{display:block;width:100%;height:100%;outline:0;touch-action:none}main{position:fixed;inset:0;display:grid;place-content:center;justify-items:start;background:radial-gradient(ellipse at 65% 70%,#20313d,#0a141d 68%);font-family:system-ui,sans-serif}main[hidden],button[hidden]{display:none}h1{font-size:clamp(34px,7vw,84px);font-weight:850;letter-spacing:-.055em;color:#d8f983;line-height:1.05;margin:0}p{color:#e5e5d8}progress{width:100%;height:5px;accent-color:#d8f983}button{padding:.65rem 1.3rem;border:1px solid #d8f983;border-radius:2px;background:#d8f983;color:#121b23}
 </style></head><body><canvas id="game" tabindex="0" aria-label="Last Seen: Now"></canvas>
 <main id="loader" aria-live="polite"><h1>LAST SEEN: NOW</h1><p id="status">Opening the neighbourhood…</p><progress id="progress"></progress><button id="retry" hidden>Try again</button></main>
-<script src="index.js"></script><script>
+<script src="last-seen-config.js"></script><script src="index.js"></script><script>
 (async()=>{
   const el=id=>document.getElementById(id);
   try{

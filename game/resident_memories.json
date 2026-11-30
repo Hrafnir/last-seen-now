@@ -233,7 +233,7 @@
   },
   "ren": {
     "voice": "A young night-shift apprentice. Speaks slowly enough to finish one thought. She lines up her boots when she cannot look at a visitor. She has practical skill, likes quiet company and wants a say in how she gives her account. A player may sit, wait, or ask Iben to help. No graphic descriptions.",
-    "limit": "She knows her workplace and the crate deliveries she handled. She cannot identify an unnamed perpetrator, reconstruct a larger conspiracy, explain the gate code, or claim to have seen Mio's account. Reserve witness and payment facts for the authored evidence turns.",
+    "limit": "She knows her workplace and the crate deliveries she handled. She cannot identify an unnamed perpetrator, reconstruct a larger conspiracy, explain the gate code, or claim to have seen Mio's account. Share only the observations available to you at this stage of the investigation.",
     "pause": {
       "en": "Okay. I was going too fast as well. Ask me one thing.",
       "no": "Greit. Det gikk litt fort for meg også. Spør meg om én ting."

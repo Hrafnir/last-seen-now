@@ -4,7 +4,7 @@
 
 Du og Iben leter etter vennen deres Mio. Velg engelsk eller norsk, snakk med vitner og fest spor i saksboka. Fremdrift og elevtekst lagres i nettleserprofilen. Under **Casebook → My writing** kan eleven laste ned teksten som TXT eller med utheving som HTML.
 
-GitHub Pages-utgaven bruker spillets innebygde dialog og språktilbakemelding. Hele mysteriet kan gjennomføres der. Ingen API-nøkkel trengs for å spille på nett.
+Velg engelsk eller norsk og bla gjennom tegneserien. Før din første samtale i gata skriver du inn klassekoden fra læreren. Replikken din og relevante tidligere samtaleturer med figuren sendes til spillets KI-server. En elev kan stille oppfølgingsspørsmål, skifte tema eller be figuren forklare noe på en annen måte. Fremdriften og elevens samlede logg ligger i nettleseren.
 
 ## Kjør på egen PC
 

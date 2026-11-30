@@ -43,8 +43,23 @@ func draw(game, page: String) -> void:
 		"notes": show_notes(game,col)
 		"language": show_language(game,col)
 		"settings":
-			if game.dialogue_origin.is_empty():
-				col.add_child(UI.label(game.say("Dialogue runs in this browser. Your writing stays on this device until you export it.","Dialogen kjører i nettleseren. Det du skriver blir på denne enheten til du eksporterer det."),18,UI.MUTED))
+			if game.class_mode:
+				col.add_child(UI.label(game.say("Class dialogue sends your message and relevant earlier replies to the AI service. Notes and your casebook are saved on this device.","I klassedialogen sendes meldingen og relevante tidligere replikker til KI-tjenesten. Notater og saksbok lagres på denne enheten."),18,UI.MUTED))
+				if game.classroom.active(game.dialogue_origin):
+					var leave := UI.button(game.say("Leave class session","Logg ut av klasseøkten"),func():
+						game.classroom.clear()
+						game.paint())
+					leave.disabled = game.busy
+					col.add_child(leave)
+			else:
+				var mode := UI.button(game.say("Dialogue · written offline","Dialog · skrevet, frakoblet") if game.offline_mode else game.say("Dialogue · live AI","Dialog · direkte KI"),func():
+					game.offline_mode = not game.offline_mode
+					game.state.offline_dialogue = game.offline_mode
+					game.save()
+					game.paint())
+				mode.tooltip_text = game.say("Switch between the local AI server and written offline dialogue.","Bytt mellom den lokale KI-tjeneren og skrevet, frakoblet dialog.")
+				mode.disabled = game.busy
+				col.add_child(mode)
 			col.add_child(UI.label(game.say("Game language","Spillspråk"),20))
 			var languages := UI.row(col)
 			for locale in ["en","no"]:

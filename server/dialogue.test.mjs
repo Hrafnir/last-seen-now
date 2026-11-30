@@ -6,7 +6,7 @@ import {createApp} from "./serve.mjs";
 const turn = (actor,text,flags={},extra={}) => ({actor,text,flags,lang:"en",history:[],...extra});
 const ask = (actor,text,flags={},extra={})=>answerDialogue(turn(actor,text,flags,extra));
 const simulated=(reply,extra={})=>async()=>Response.json({output:[{content:[{type:"output_text",text:JSON.stringify({
-  reply,intent:"other",tone:"ordinary",quality:"strong",feedback:"The question is clearly framed.",...extra
+  reply,intent:"other",evidence:"",tone:"ordinary",quality:"strong",feedback:"The question is clearly framed.",...extra
 })}]}]});
 test("the promised 15-word English question earns 60 points on first disclosure",async()=>{
   const text="Did you see Mio in the shop, or did his name appear on your screen?";
@@ -58,10 +58,93 @@ test("a contextual follow-up can earn the clue and remote interpretation accepts
   assert.equal((await ask("vesper","Tell me more.",{scanned:true},context)).clue,"vesper_saw");
   const meaning=await answerDialogue(turn("vesper","Whose boots were making the floor wet?",{scanned:true}),
     {apiKey:"unit",fetchModel:simulated("I remember the water under those boots.",{intent:"case"})});
-  assert.equal(meaning.mode,"ai");assert.match(meaning.reply,/two forks/);assert.doesNotMatch(meaning.reply,/wet|water/);assert.equal(meaning.clue,"vesper_saw");
+  assert.equal(meaning.mode,"ai");assert.match(meaning.reply,/water under those boots/);assert.equal(meaning.clue,"");
   const learner=await answerDialogue(turn("vesper","you see him or just card?",{scanned:true}),
     {apiKey:"unit",fetchModel:simulated("The glitch happened yesterday.",{intent:"case",feedback:"Great topic!",quality:"strong"})});
   assert.match(learner.feedback,/Did you see him/);assert.equal(learner.quality,1);assert.doesNotMatch(learner.reply,/glitch|yesterday/);
+});
+test("Mio's name does not turn a personal question into a witness statement",async()=>{
+  for (const [lang,question,joke] of [
+    ["en","Did Mio ever make you laugh?","He'd cheer for the referee just to wind me up. He knew I couldn't stay cross."],
+    ["no","Fikk Mio deg noen gang til å le?","Han heiet på dommeren bare for å erte meg. Han visste at jeg ikke klarte å holde meg alvorlig."]
+  ]) {
+    const result=await answerDialogue(turn("bo",question,{vesper_saw:true},{lang}),{apiKey:"unit",fetchModel:simulated(joke)});
+    assert.equal(result.reply,joke);assert.equal(result.clue,"");assert.equal(result.effect,1);assert.equal(result.reply_source,"ai");
+  }
+});
+test("the pupil can build a witness account over several questions; only the witness's words count",async()=>{
+  const flags={gate_open:true,ren_witness:true};
+  const first="I kept something from that shift. I couldn't bring myself to throw it away.";
+  const partial=await answerDialogue(turn("ren","Did you keep anything?",flags),{apiKey:"unit",fetchModel:simulated(first,{intent:"case",evidence:"ren_sale"})});
+  assert.equal(partial.reply,first);assert.equal(partial.clue,"");assert.equal(partial.effect,1);
+  const next="The receipt. They left it on the desk.";
+  const tell=history=>answerDialogue(turn("ren","What was it?",flags,{history}),{apiKey:"unit",fetchModel:simulated(next,{intent:"case",evidence:"ren_sale"})});
+  const complete=await tell([{speaker:"Ren",text:first}]);
+  assert.equal(complete.reply,next);assert.equal(complete.clue,"ren_sale");assert.equal(complete.effect,2);
+  const theory=await tell([{speaker:"player",text:first}]);
+  assert.equal(theory.reply,next);assert.equal(theory.clue,"");
+});
+test("a minimal personal account credits Bo and Vesper without asking for extra trivia",async()=>{
+  for (const [actor,flags,lang,q,line,id] of [
+    ["bo",{vesper_saw:true},"en","Last time you saw him, where did he go?","Through the laundry return gate. That's the last place I saw him.","bo_gate"],
+    ["bo",{vesper_saw:true},"no","Hvor gikk han?","Inn gjennom returporten. Det var siste gang jeg så ham.","bo_gate"],
+    ["vesper",{scanned:true},"en","When did you see him?","Tuesday. We spoke at my till.","vesper_saw"],
+    ["vesper",{scanned:true},"no","Men du snakket faktisk med ham tidligere i uka, sant?","Ja, på tirsdag. Jeg snakket med Mio ved disken.","vesper_saw"],
+    ["vesper",{scanned:true},"en","Which way did he go?","I saw him head straight to Bo, over by the bike.","vesper_saw"]
+  ]) {
+    const result=await answerDialogue(turn(actor,q,flags,{lang}),{apiKey:"unit",fetchModel:simulated(line,{intent:"case",evidence:id})});
+    assert.equal(result.clue,id);assert.equal(result.reply,line);assert.equal(result.reply_source,"ai");
+  }
+});
+test("inviting a ready Ren to tell what she saw can complete the witness stage; unrelated remarks never do",async()=>{
+  for (const [lang,q,line] of [
+    ["en","Tell me what you saw that Tuesday.","I spoke to Mio at this door that evening."],
+    ["no","Nå vil jeg gjerne høre hva du selv så den tirsdagen.","Jeg snakket med Mio da han kom inn den tirsdagen."]
+  ]) {
+    const answer=await answerDialogue(turn("ren",q,{gate_open:true},{lang}),{apiKey:"unit",fetchModel:simulated(line,{intent:"case"})});
+    assert.equal(answer.clue,"ren_witness");assert.equal(answer.reply_source,"authored");assert.match(answer.reply,/killed|drepte/);assert.ok(answer.reply.startsWith(line));
+    const longNight=await answerDialogue(turn("ren","Did Mio make night shifts easier?",{gate_open:true},{lang}),{apiKey:"unit",fetchModel:simulated(line)});
+    assert.equal(longNight.reply,line);assert.equal(longNight.clue,"");
+    const show=await answerDialogue(turn("ren","What did you see on TV that Tuesday?",{gate_open:true},{lang}),{apiKey:"unit",fetchModel:simulated(line)});
+    assert.equal(show.clue,"");
+  }
+});
+test("a witness answering badly cannot pin unsupported or contradictory evidence",async()=>{
+  const flags={vesper_saw:true};
+  const invented=await answerDialogue(turn("bo","When did you last see him?",flags),
+    {apiKey:"unit",fetchModel:simulated("I last saw Mio on Friday, carrying a briefcase.",{intent:"case",evidence:"bo_gate"})});
+  assert.doesNotMatch(invented.reply,/Friday|briefcase/);assert.equal(invented.reply_source,"authored");
+  const plain=await answerDialogue(turn("bo","Did he make you laugh?",flags),
+    {apiKey:"unit",fetchModel:simulated("Constantly. A friend like that gets you through a long night.",{intent:"case",evidence:"bo_gate"})});
+  assert.equal(plain.clue,"");assert.equal(plain.reply_source,"ai");
+  const denial=await answerDialogue(turn("bo","Can you confirm that Tuesday sighting?",flags),
+    {apiKey:"unit",fetchModel:simulated("Tuesday, I was busy with that chain. I never saw him enter the laundry gate.",{intent:"case",evidence:"bo_gate"})});
+  assert.equal(denial.clue,"");
+});
+test("the real Norwegian invitation works without history even when the model misclassifies tone or topic",async()=>{
+  const q="Nå vil jeg gjerne høre hva du selv så den tirsdagen.";
+  const input=turn("ren",q,{gate_open:true},{scene:"yard",lang:"no",trust:4,history:[]});
+  const cases=[
+    ["Takk for at du sier det. Jeg lytter.",{tone:"apology",intent:"other"},"authored"],
+    ["Ikke snakk sånn til meg.",{tone:"hostile",intent:"other"},"authored"],
+    ["Kortleseren hadde en systemfeil.",{tone:"ordinary",intent:"case"},"authored"],
+    ["Jeg var der da de drepte ham.",{tone:"hostile",intent:"other"},"ai"]
+  ];
+  for(const [line,meta,source] of cases) {
+    const r=await answerDialogue(input,{apiKey:"unit",fetchModel:simulated(line,meta)});
+    assert.equal(r.clue,"ren_witness");assert.equal(r.effect,2);assert.equal(r.reply_source,source);
+    assert.match(r.reply,/jeg var der da de drepte ham/i);assert.ok(r.delta>=0);
+  }
+  const early=await answerDialogue({...input,flags:{}},{apiKey:"unit",fetchModel:simulated("Jeg var der da de drepte ham.",{tone:"ordinary",intent:"case"})});
+  assert.equal(early.clue,"");assert.doesNotMatch(early.reply,/drepte ham/);
+});
+test("the live schema exposes only the active witness's eligible evidence ID",async()=>{
+  let prompt;
+  const fake=async(_url,options)=>{prompt=JSON.parse(options.body);return simulated("Ask me when you've checked the locker.")();};
+  await answerDialogue(turn("vesper","What did you see?",{scanned:true}),{apiKey:"unit",fetchModel:fake});
+  assert.deepEqual(prompt.text.format.schema.properties.evidence.enum,["","vesper_saw"]);
+  await answerDialogue(turn("iben","Are you all right?"),{apiKey:"unit",fetchModel:fake});
+  assert.deepEqual(prompt.text.format.schema.properties.evidence.enum,[""]);
 });
 test("only a strained relationship delays a civil disclosure; courtesy or corroboration opens it",async()=>{
   const flags={scanned:true};

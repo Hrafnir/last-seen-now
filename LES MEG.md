@@ -14,11 +14,13 @@ Bruk **WASD**, **piltastene** eller klikk på fortauet for å gå. Gå bort til 
 
 ## Dialog og forbruk
 
-Den lokale standardmodellen er GPT-5.4. Du kan prøve en annen ved å sette miljøvariabelen `LAST_SEEN_MODEL` før du starter lokalserveren. GitHub Pages kjører den innebygde tospråklige dialogen i nettleseren. I språkfanen kan du se hvor replikken i hver nye samtaletur kom fra.
+Standardmodellen er GPT-5.4 mini. Åpne GitHub-lenken og bruk klassekoden fra læreren ved den første samtalen. Elevens spørsmål og samtaleutdrag går via klassens server til OpenAI. Saksboka og den samlede elevloggen lagres i nettleseren. En klasseøkt varer i åtte timer. Hvis KI-tjenesten er utilgjengelig, kan eleven prøve igjen med teksten de allerede har skrevet. I språkfanen kan du se hvor hver ny replikk kom fra.
+
+På egen PC kan du prøve en annen modell ved å sette `LAST_SEEN_MODEL` før du starter lokalserveren. I en blind sammenligning fikk begge modellene de samme 20 elevreplikkene, fordelt på fem sammenhengende samtaler på engelsk og norsk. Mini var særlig treffsikker da eleven presset Bo på hva han selv kunne se. Fullmodellen ga Iben og Piff mer særpreg. Median svartid var henholdsvis 1,5 og 3,0 sekunder. Modellforbruket for de 20 replikkene tilsvarte omtrent 0,026 og 0,090 amerikanske dollar. Forsøket kan gjentas med `tools/compare-dialogue.mjs` med fiktive elevtekster.
 
 Lokalserveren leser den godkjente Brookmere-nøkkelen på PC-en. KI-en får elevens replikk, et relevant utdrag av samtalen med samme person og bakgrunn personen kan fortelle om på dette tidspunktet. Når eleven finner et nytt spor, sjekkes svaret mot vitnets opplysninger. En ferdigskrevet replikk brukes hvis modellen hopper over noe eleven trenger å få vite. Eleven får effektbonus første gang et nytt spor blir kjent. Vanskelige formuleringer kan åpne samme spor som korrekt engelsk.
 
-Når en KI-forespørsel feiler, tar spillets lokale dialog over. For en egen økt med kun lokal dialog kan du kjøre `./start.ps1 -Offline` fra PowerShell i spillmappen. Den økten bruker port 8875 og har egen nettleserlagring. Ved vanlig oppstart viser [forbruksoversikten](http://127.0.0.1:8874/health) antall svar og inn- og utgående tokens siden serveren sist startet.
+På egen PC kan spillets innebygde dialog ta over ved forbindelsesfeil. For en egen økt med kun lokal dialog kan du kjøre `./start.ps1 -Offline` fra PowerShell i spillmappen. Den økten bruker port 8875 og har egen nettleserlagring. Ved vanlig oppstart viser [forbruksoversikten](http://127.0.0.1:8874/health) antall svar og inn- og utgående tokens siden serveren sist startet.
 
 ## Prosjekt
 

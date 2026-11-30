@@ -24,12 +24,12 @@ const PEOPLE := {
 const EVIDENCE := {
 	"jacket": ["object", "Your yellow jacket", "Den gule jakka di", "On Tuesday you lent Mio your yellow jacket. On Friday you recognised its violet elbow patch in Vesper’s lost-property locker.", "Tirsdag lånte du Mio den gule jakka di. Fredag kjente du igjen den lilla albuelappen i hittegodsskapet ved kiosken."],
 	"scanned": ["account", "Friday · Card scanned", "Fredag · Kort skannet", "You held Mio’s travel card to the reader yourself. His account appeared online. You never saw him there.", "Du holdt selv reisekortet til Mio mot leseren. Kontoen hans dukket opp som pålogget. Du så ham aldri der."],
-	"vesper_saw": ["witness", "Tuesday · At the kiosk", "Tirsdag · Ved kiosken", "Vesper handed Mio a second fork and spoke to him face to face. She saw him walk over to Bo.", "Vesper ga Mio en ekstra gaffel og snakket med ham ansikt til ansikt. Hun så at han gikk bort til Bo."],
-	"bo_gate": ["witness", "Tuesday · The return gate", "Tirsdag · Returporten", "Bo and Mio fixed a slipped bike chain together. Bo then saw Mio go through the laundry return gate.", "Bo og Mio fikk på plass et sykkelkjede sammen. Etterpå så Bo at Mio gikk inn gjennom returporten til vaskeriet."],
+	"vesper_saw": ["witness", "Vesper saw Mio", "Vesper så Mio", "Vesper saw Mio at her kiosk before he disappeared.", "Vesper så Mio ved kiosken sin før han forsvant."],
+	"bo_gate": ["witness", "Mio went through the gate", "Mio gikk gjennom porten", "Bo saw Mio go through the laundry return gate.", "Bo så Mio gå gjennom returporten til vaskeriet."],
 	"card_back": ["object", "Mio’s monster strip", "Monsterstripen til Mio", "The back of the travel card shows three drawings in order: a tooth, a moth, a fish. Iben remembers it as Mio’s gate-code reminder.", "På baksiden av kortet står tre tegninger i rekkefølge: ei tann, en møll, en fisk. Iben husker at Mio tegnet dem for å huske portkoden."],
 	"route_map": ["object", "The old route map", "Det gamle rutekartet", "Iben found their drawings beside three stops. Stop 1: moth. Stop 4: tooth. Stop 7: fish.", "Iben fant tegningene deres ved tre stopp. Stopp 1: møll. Stopp 4: tann. Stopp 7: fisk."],
-	"ren_witness": ["witness", "Tuesday · Ren’s testimony", "Tirsdag · Rens forklaring", "Ren knew Mio from crate deliveries. She spoke to him on Tuesday and saw him killed. On Thursday she took the borrowed jacket to the kiosk.", "Ren kjente Mio fra kasseleveringene. På tirsdag snakket hun med ham og så at han ble drept. Torsdag leverte hun lånejakka til kiosken."],
-	"ren_sale": ["document", "Ren kept a receipt", "Ren tok vare på et oppgjør", "Ren kept the carbon copy which connects Mio’s death to a sale. Look at the paper together.", "Ren tok vare på gjennomslaget som knytter dødsfallet til et salg. Undersøk papiret sammen."],
+	"ren_witness": ["witness", "Ren was there", "Ren var der", "Ren was at the laundry when Mio was killed. She can tell Piff what she saw.", "Ren var på vaskeriet da Mio ble drept. Hun kan fortelle Piff hva hun så."],
+	"ren_sale": ["document", "The receipt Ren kept", "Kvitteringen Ren beholdt", "Ren kept a receipt from that night. Examine it together.", "Ren tok vare på en kvittering fra den natta. Undersøk den sammen."],
 	"statement": ["document", "The sale record", "Salgsoppgjøret", "A Tuesday settlement in Mio’s name records payment for parts of his body. Ren’s personal account and the paper can be filed together.", "Et oppgjør i Mios navn fra tirsdag viser betaling for deler av kroppen hans. Rens vitneforklaring og papiret kan leveres sammen."]
 }
 
@@ -98,7 +98,7 @@ static func objective(s: Dictionary) -> String:
 	if not has(s,"vesper_saw"):
 		return _t(s,"Ask Vesper at the kiosk who brought the jacket in, or when she last saw Mio.","Spør Vesper i kiosken hvem som leverte jakka, eller når hun sist så Mio.")
 	if not has(s,"bo_gate"):
-		return _t(s,"Find Bo in the alley. Where did Mio go after the kiosk?","Finn Bo i smuget. Hvor gikk Mio etter kiosken?")
+		return _t(s,"Ask around near the kiosk. Did Bo in the alley see where Mio went?","Spør rundt ved kiosken. Så Bo i smuget hvor Mio gikk?")
 	if not has(s,"gate_open"):
 		if has(s,"unlatched"):
 			return _t(s,"Lift the shutter with Iben.","Løft porten sammen med Iben.")

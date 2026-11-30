@@ -7,7 +7,7 @@ import {fileURLToPath,pathToFileURL} from "node:url";
 import {answerDialogue, DEFAULT_DIALOGUE_MODEL} from "./dialogue.mjs";
 
 const files = new Map(Object.entries({
-  "index.html":"text/html; charset=utf-8","index.js":"text/javascript; charset=utf-8",
+  "index.html":"text/html; charset=utf-8","index.js":"text/javascript; charset=utf-8","last-seen-config.js":"text/javascript; charset=utf-8",
   "index.wasm":"application/wasm","index.pck":"application/octet-stream",
   "index.audio.worklet.js":"text/javascript","index.audio.position.worklet.js":"text/javascript",
   "index.png":"image/png","index.icon.png":"image/png","index.apple-touch-icon.png":"image/png",
