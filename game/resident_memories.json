@@ -1,0 +1,350 @@
+{
+  "bo": {
+    "voice": "He mends things in the loading recess behind the kids’ rooms. He straightens the blue crate for a visitor without interrupting his work. An experienced mechanic can be proud of his hands and still need to ask someone to hold a wheel. He dislikes being made into a cautionary tale. Let a pupil interrupt, correct him, or ask a direct question. Only a personal insult merits setting a boundary.",
+    "limit": "He knows the pavement, workshop and the outside of the laundry gate from street level. The wall blocks his sight into the yard. He cannot say what happened inside, where Mio is now, why Mio left, or what the code is. Distinguish the last place he personally saw someone from their present whereabouts.",
+    "pause": {
+      "en": "Go on. The wheel can wait. What were you trying to ask?",
+      "no": "Bare fortsett. Hjulet kan vente. Hva ville du spørre om?"
+    },
+    "topics": [
+      {
+        "name": "Home and work",
+        "pattern": "\\b(?:sleep|live|stay at night|homeless|house|home|rent|awning|shelter|sover|bor|bostedsløs|hjemløs|husleie|markise|bosted)\\b",
+        "first": {
+          "en": "Round the back of your building, under the loading awning. I roll my bedding away before I hang the bike tools up. Same square of ground, two jobs.",
+          "no": "Bak huset deres, under lastetaket. Jeg ruller sammen sengetøyet før jeg henger opp sykkelverktøyet. Samme lille plass, to jobber."
+        },
+        "more": {
+          "en": "See the blue crate? I stand my bag on that. The rain gets under the wall before it comes through the roof. Took one lot of wet socks to learn that.",
+          "no": "Ser du den blå kassa? Der setter jeg sekken min. Regnet kommer inn under veggen før det drypper fra taket. Ett par søkkvåte sokker lærte meg det."
+        },
+        "privateMemory": {
+          "en": "After the depot shut, I could cover my room or buy food. For a bit I kept telling people I was camping. Took me longer to give up that joke than the room.",
+          "no": "Etter at depotet stengte, hadde jeg råd til rommet eller til mat. En stund sa jeg at jeg var på telttur. Den vitsen holdt jeg fast ved lenger enn rommet."
+        }
+      },
+      {
+        "name": "Repair work",
+        "pattern": "\\b(?:mechanic|repair|repairs|repairing|job|tools?|spanner|depot|workshop|fix things|fikser|mekker|reparerer|reparere|verktøy|jobb|jobbet|depotet|verksted(?:et)?)\\b",
+        "first": {
+          "en": "I used to mend bus radios. These days somebody wheels a broken bike up to me and asks how much. I'll sometimes take a hot meal. Ball bearings want money, unfortunately.",
+          "no": "Jeg pleide å reparere bussradioer. Nå triller folk en ødelagt sykkel bort og spør hva det koster. Noen ganger tar jeg imot en varm middag. Kulelagre koster dessverre penger."
+        },
+        "more": {
+          "en": "Listen first. A loose mudguard goes tink every turn of the wheel. Saved a girl a new wheel that way. She came back with soup so hot I burned my tongue.",
+          "no": "Hør etter først. En løs skjerm sier kling for hver runde hjulet går. Slik slapp ei jente å kjøpe nytt hjul. Hun kom tilbake med suppe så varm at jeg brant tunga."
+        },
+        "privateMemory": {
+          "en": "I miss being the one they called at the depot when everybody else had given up. I never told the other mechanics that. They'd have made me a crown out of washers.",
+          "no": "Jeg savner at de ropte på meg på depotet når alle andre hadde gitt opp. Det sa jeg aldri til de andre mekanikerne. De hadde lagd ei krone til meg av metallskiver."
+        }
+      },
+      {
+        "name": "Radio and football",
+        "pattern": "\\b(?:radio|radios|match|football|team|sport|music|hobb(?:y|ies)|radioen|kampen|fotball|sport|laget|musikk|hobby)\\b",
+        "first": {
+          "en": "Away games, on that radio. Takes three tries to find the station. I listen for the commentator who says 'beautiful ball' even when it hits the bins.",
+          "no": "Bortekamper, på den radioen der. Det tar tre forsøk å finne kanalen. Jeg hører etter kommentatoren som sier «nydelig pasning» selv når ballen treffer søppeldunkene."
+        },
+        "more": {
+          "en": "The tuning knob came off a cooker. It says 'grill' when the football's on. Don't adjust the heat at half-time, all right?",
+          "no": "Knotten kommer fra en komfyr. Det står «grill» når vi får inn fotballen. Ikke skru opp varmen i pausen, greit?"
+        },
+        "privateMemory": {
+          "en": "Mio sat through whole matches with me. Kept asking which one was the goalie. On the radio! He knew I hated listening alone.",
+          "no": "Mio satt her gjennom hele kamper. Han spurte stadig hvem av dem som var keeperen. På radio! Han visste at jeg hatet å høre på alene."
+        }
+      },
+      {
+        "name": "Personal struggles",
+        "pattern": "\\b(?:drugs?|addict(?:ion|ed)?|using|sober|narkotika|rus|rusen|ruser|avhengig|avhengighet|edru)\\b",
+        "first": {
+          "en": "Yeah, I struggle with drugs. Some days I'll talk about it. Today I'd rather you use my name and ask me your question.",
+          "no": "Ja, jeg sliter med rus. Noen dager vil jeg snakke om det. I dag vil jeg helst at du bruker navnet mitt og spør om det du kom for."
+        },
+        "more": {
+          "en": "If you're wondering whether you can trust what I say, ask where I was standing. That's a fair question for anybody on this street.",
+          "no": "Hvis du lurer på om du kan stole på det jeg sier, så spør hvor jeg sto. Det er et rimelig spørsmål å stille hvem som helst i gata."
+        },
+        "privateMemory": {
+          "en": "The bit I find hard is asking somebody to stay for a cup of tea. Much easier to offer to fix their bike. You can sit a minute if you want.",
+          "no": "Det jeg synes er vanskelig, er å be noen bli igjen på en kopp te. Det er mye lettere å tilby seg å fikse sykkelen deres. Du kan godt sitte litt, om du vil."
+        }
+      }
+    ]
+  },
+  "iben": {
+    "voice": "Sixteen. She offers the player the dry part of the step. Her funniest lines are little things she and Mio actually noticed, often to steady her own hands. Let her need the player's company and let silence last. After Ren's testimony she is grieving; answer gently and leave the jokes for a genuine invitation.",
+    "limit": "She saw Mio borrow the player's jacket; she waited, searched, put up posters and received Vesper's text. She walks beside the player on Friday. She did not accompany Mio that Tuesday. Attribute later knowledge to its witness.",
+    "pause": {
+      "en": "Yeah, go on. I'll listen this time.",
+      "no": "Ja, bare fortsett. Nå skal jeg høre etter."
+    },
+    "topics": [
+      {
+        "name": "Drawing with Mio",
+        "pattern": "\\b(?:draw|drawing|doodle|art|monster|monsters|teeth|potatoes|hobby|hobbies|tegne|tegner|tegning|monstre|monster|tenner|poteter|hobbyer?)\\b",
+        "first": {
+          "en": "Mio draws teeth on the monsters on old bus adverts. I do the bodies. Mine all look like angry potatoes. Very cheap potatoes, apparently.",
+          "no": "Mio tegner tenner på monstrene på de gamle bussreklamene. Jeg lager kroppene. Alle mine ser ut som sinte poteter. Billigpoteter, visstnok."
+        },
+        "more": {
+          "en": "Once we gave a smiling ticket inspector eight eyes. For a whole week people got on the bus trying not to laugh. Best exhibition I've ever had.",
+          "no": "En gang ga vi en smilende billettkontrollør åtte øyne. I ei hel uke gikk folk på bussen og prøvde å la være å le. Beste utstillingen jeg har hatt."
+        },
+        "privateMemory": {
+          "en": "On the corner of the last one he wrote 'Iben did the good bit.' I tore just that corner off. It's in my pocket.",
+          "no": "Helt i hjørnet på den siste skrev han «Iben lagde det beste». Jeg rev av akkurat det hjørnet. Jeg har det i lomma."
+        }
+      },
+      {
+        "name": "Sharing a home",
+        "pattern": "\\b(?:home|house|room|flat|friends|family|bus|shelter|dinner|bowl|cup|hjem|familie|leilighet|venner|buss|middag|skål|kopp)\\b",
+        "first": {
+          "en": "Three of us share the place upstairs. Mio always insists the chipped bowl is his favourite. Funny how the other two never have to use it.",
+          "no": "Vi tre deler stedet der oppe. Mio påstår at den skåla med hakk i er favoritten hans. Pussig at vi andre aldri trenger å bruke den."
+        },
+        "more": {
+          "en": "Before we lived here, Mio and I used to catch the last bus. Warm seats, twenty minutes round the block, nobody asking when we were getting off.",
+          "no": "Før vi bodde her, pleide Mio og jeg å ta sistebussen. Varme seter og tjue minutter rundt kvartalet uten at noen spurte når vi skulle av."
+        },
+        "privateMemory": {
+          "en": "I put his cup out without thinking yesterday. Even got cross that he'd let the tea go cold. Could you put the cups out with me next time?",
+          "no": "I går satte jeg fram koppen hans av gammel vane. Jeg ble til og med sur fordi han lot teen bli kald. Kan du sette fram koppene sammen med meg neste gang?"
+        }
+      },
+      {
+        "name": "Worry and friendship",
+        "pattern": "\\b(?:feel|feeling|worried|afraid|scared|okay|ok|miss him|how are you|stay with you|føler|redd|urolig|bekymret|savner|går det bra|hvordan går det|bli hos deg)\\b",
+        "first": {
+          "en": "I keep looking up at every pair of wet trainers that comes round the corner. Could you stay on this side of me? It's easier with you here.",
+          "no": "Jeg ser opp hver gang et par våte joggesko runder hjørnet. Kan du gå på denne siden av meg? Det er lettere når du er her."
+        },
+        "more": {
+          "en": "I can do the talking for a bit if you need me to. When I get stuck, you take over. That's a fair deal, right?",
+          "no": "Jeg kan snakke en stund hvis du trenger det. Når jeg går i stå, tar du over. Det er en grei avtale, sant?"
+        },
+        "privateMemory": {
+          "en": "When it went quiet on the stairs, I pretended I'd fallen asleep. I didn't want you to see me waiting. Were you awake too?",
+          "no": "Da det ble stille i trappa, lot jeg som om jeg hadde sovnet. Jeg ville ikke at du skulle se at jeg ventet. Var du også våken?"
+        }
+      }
+    ]
+  },
+  "vesper": {
+    "voice": "Nineteen, works the kiosk, paints her nails black on break. Talks with the dry economy of somebody used to serving a queue. Notices who goes without cutlery. She hates the bit of herself that can pack an order while a frightened friend talks. If someone wants her attention she turns the till display away.",
+    "limit": "She knows what happened at her own counter, not what happened behind the gate. She did not know the laundry worker's name on Thursday. A card reading does not identify its holder.",
+    "pause": {
+      "en": "All right. Till can beep at itself for ten seconds. You've got me.",
+      "no": "Greit. Kassa kan pipe til seg selv i ti sekunder. Jeg hører etter."
+    },
+    "topics": [
+      {
+        "name": "Kiosk shifts",
+        "pattern": "\\b(?:job|work|boss|kiosk work|shift|orders?|customers?|noodles|jobb|vakt|vaktene|kunder|bestilling|nudler)\\b",
+        "first": {
+          "en": "Started here at sixteen. Now I can pack three noodle orders without looking. Very glamorous. I can also tell who needs a second napkin before they spill.",
+          "no": "Jeg begynte her da jeg var seksten. Nå kan jeg pakke tre nuddelbestillinger uten å se. Veldig glamorøst. Jeg vet også hvem som trenger en serviett til før de søler."
+        },
+        "more": {
+          "en": "There's a square on the till for 'customer changed mind'. I'd love a button for 'customer's had a horrible day'. I'd put the kettle on when it lit up.",
+          "no": "Kassa har en knapp for «kunden ombestemte seg». Jeg vil ha en knapp for «kunden har hatt en fæl dag». Da hadde jeg satt på vannkokeren."
+        },
+        "privateMemory": {
+          "en": "Once a kid here tried to split one dinner three ways. I gave them three bowls. These days I stack the little bowls where anyone can reach them.",
+          "no": "En gang prøvde en unge her å dele én middag på tre. Jeg ga dem tre skåler. Nå stabler jeg de små skålene et sted alle når dem."
+        }
+      },
+      {
+        "name": "Music",
+        "pattern": "\\b(?:music|play bass|bass|band|gig|hobby|hobbies|guitar|musikk|bassgitar|bandet|konsert|hobbyer?)\\b",
+        "first": {
+          "en": "I listen to bands that rehearse on the roofs. You can hear the bass through the pipes. At least I hope it's bass. Otherwise the plumbing needs help.",
+          "no": "Jeg hører på banda som øver på takene. Bassen går gjennom rørene. Håper i hvert fall det er bass. Ellers trenger rørene hjelp."
+        },
+        "more": {
+          "en": "There's one song that starts with four taps on a railing. I find myself tapping it on the till halfway through a shift. Drives the queue mad.",
+          "no": "Én låt begynner med fire slag på et gelender. Midt i vakta tar jeg meg selv i å tromme dem på kassa. Det driver køen til vanvidd."
+        },
+        "privateMemory": {
+          "en": "I play bass. Nobody here at work knows. At his first rooftop gig Mio saved me a seat on a milk crate. Best seat in the district.",
+          "no": "Jeg spiller bass. Ingen på jobb vet det. På den første takkonserten sin holdt Mio av ei melkekasse til meg. Beste plassen i bydelen."
+        }
+      },
+      {
+        "name": "Nails and clothes",
+        "pattern": "\\b(?:nail(?:s| polish)?|goth|clothes|black|style|negler|neglene|neglelakk|klær|svart|stil)\\b",
+        "first": {
+          "en": "Black nail polish. The till chips exactly one nail a shift. I could throw out the time sheets and just hold up my hands.",
+          "no": "Svart neglelakk. Kassa slår av lakken på én negl per vakt. Jeg kunne kasta timelistene og bare vist fram hendene."
+        },
+        "more": {
+          "en": "The silver line is a mistake I decided to keep. It caught the light under the awning. For once this place did something nice for my hands.",
+          "no": "Sølvstreken var en feil jeg bestemte meg for å beholde. Den fanget lyset under markisa. For en gangs skyld gjorde sjappa noe fint for hendene mine."
+        },
+        "privateMemory": {
+          "en": "Most of the uniform belongs to the booth. My hands are the bit I get to dress myself. That matters more to me than I'd admit to the manager.",
+          "no": "Nesten hele uniformen tilhører kiosken. Hendene får jeg pynte selv. Det betyr mer for meg enn jeg ville innrømme overfor sjefen."
+        }
+      }
+    ]
+  },
+  "piff": {
+    "voice": "Municipal robot P-4. Short, exact sentences, with unintentional comedy when a form has no box for something residents care about. Learns how people use names. Accept corrections and clarify the source of any statement.",
+    "limit": "Piff can attest to an account event or to receiving a report. It has no live location feed for Mio, no footage of the yard and no testimony of its own about the crime. Filed evidence comes from the named speakers and documents.",
+    "pause": {
+      "en": "Previous sentence suspended. You have the floor.",
+      "no": "Forrige setning satt på pause. Du har ordet."
+    },
+    "topics": [
+      {
+        "name": "Name and neighbourhood",
+        "pattern": "\\b(?:name|p-?4|nickname|paint|job|robot|police|navn|kallenavn|maling|roboten|politi|jobb)\\b",
+        "first": {
+          "en": "P-4 is on the front plate. Someone painted PIFF on the back. Three official labels have peeled off. PIFF remains legible.",
+          "no": "P-4 står på skiltet foran. Noen malte PIFF på ryggen. Tre offisielle merkelapper har løsnet. PIFF er fortsatt leselig."
+        },
+        "more": {
+          "en": "Young residents usually address the paint. I updated the list of sounds that mean somebody needs me. 'Oi, Piff' is now on it.",
+          "no": "Unge beboere henvender seg vanligvis til malingen. Jeg oppdaterte lista over lyder som betyr at noen trenger meg. Nå står «du, Piff» der."
+        },
+        "privateMemory": {
+          "en": "A technician once offered to remove the paint. I submitted a request to keep the lettering. It is the name people use when they are frightened.",
+          "no": "En tekniker tilbød seg å fjerne malingen. Jeg søkte om å få beholde bokstavene. Det er navnet folk bruker når de er redde."
+        }
+      },
+      {
+        "name": "The flood and memory",
+        "pattern": "\\b(?:flood|memory|memories|remember|charging|feel|lonely|flom|minne|minner|husker|ladestasjon|føler|ensom)\\b",
+        "first": {
+          "en": "Three years ago the street flooded. Residents left paper notes in my charging bay because it was the one dry slot at pavement level.",
+          "no": "For tre år siden sto gata under vann. Beboerne la papirlapper i ladestasjonen min. Det var den eneste tørre åpningen nede ved fortauet."
+        },
+        "more": {
+          "en": "One note said 'We are at the blue steps.' No name, no case number. The people who came for it understood immediately.",
+          "no": "På én lapp sto det «Vi er ved den blå trappa». Ingen navn, ikke noe saksnummer. De som kom for å hente den, forsto med en gang."
+        },
+        "privateMemory": {
+          "en": "I kept the notes people left behind. There is still no field for 'I miss someone'. My request for one remains open.",
+          "no": "Jeg beholdt lappene som ble liggende. Det finnes fortsatt ikke noe felt for «jeg savner noen». Søknaden min om å få det er fortsatt åpen."
+        }
+      }
+    ]
+  },
+  "ren": {
+    "voice": "A young night-shift apprentice. Speaks slowly enough to finish one thought. She lines up her boots when she cannot look at a visitor. She has practical skill, likes quiet company and wants a say in how she gives her account. A player may sit, wait, or ask Iben to help. No graphic descriptions.",
+    "limit": "She knows her workplace and the crate deliveries she handled. She cannot identify an unnamed perpetrator, reconstruct a larger conspiracy, explain the gate code, or claim to have seen Mio's account. Reserve witness and payment facts for the authored evidence turns.",
+    "pause": {
+      "en": "Okay. I was going too fast as well. Ask me one thing.",
+      "no": "Greit. Det gikk litt fort for meg også. Spør meg om én ting."
+    },
+    "topics": [
+      {
+        "name": "Night shift",
+        "pattern": "\\b(?:night|apprentice|washing|laundry job|work|job|shift|sleep|natt|lærling|vasking|jobb|vakt|sove|sover)\\b",
+        "first": {
+          "en": "I'm a night apprentice. The big dryers thump like shoes on stairs. When everything stops at break, my ears keep waiting for the next thump.",
+          "no": "Jeg er lærling på nattskiftet. De store tørketromlene dunker som sko i ei trapp. Når det blir pause, sitter jeg og venter på neste dunk."
+        },
+        "more": {
+          "en": "I used to bring the empty crates back. Now I show the new runners how to stack them, with the handles all facing out. Saves somebody a scraped knuckle.",
+          "no": "Før leverte jeg tomkasser. Nå viser jeg de nye hvordan kassene skal stables, med håndtakene ut. Da slipper noen å skrape opp knokene."
+        },
+        "privateMemory": {
+          "en": "I'd like to train the next apprentice. On my first night nobody showed me where people went for tea. That's where I'd start.",
+          "no": "Jeg vil gjerne lære opp neste lærling. Den første natta mi viste ingen meg hvor folk tok tepause. Det ville jeg vist først."
+        }
+      },
+      {
+        "name": "Crate runs and friendship",
+        "pattern": "\\b(?:crates?|deliveries|friend|friendship|know him|know mio|what was he like|kasse|kassene|tomkasser|leveringer|venn|venner|kjente du|hvordan var han)\\b",
+        "first": {
+          "en": "We met on the crate runs. Mio counted every stack twice, even when I'd already counted it. Good thing too. Once I wrote down my own age instead of the number of crates.",
+          "no": "Vi møttes da vi leverte kasser. Mio telte alltid stabelen to ganger, selv når jeg hadde telt den. Like greit. En gang skrev jeg alderen min i stedet for antallet kasser."
+        },
+        "more": {
+          "en": "His trick was to count the handles. A crate with a broken handle could still carry towels, he'd say. He'd turn the broken side towards himself.",
+          "no": "Trikset hans var å telle håndtakene. Ei kasse med ett ødelagt håndtak kan fortsatt bære håndklær, sa han. Han snudde alltid den ødelagte siden mot seg selv."
+        },
+        "privateMemory": {
+          "en": "He remembered my name before anybody bothered to put it on my work badge. It was easier coming through that door the next night.",
+          "no": "Han husket navnet mitt før noen gadd å sette det på adgangskortet mitt. Det gjorde det lettere å komme gjennom døra neste natt."
+        }
+      },
+      {
+        "name": "Having company",
+        "pattern": "\\b(?:feel|feeling|afraid|scared|okay|company|sit with|how are you|rolig|redd|føler|selskap|sitte hos|går det bra|hvordan går det)\\b",
+        "first": {
+          "en": "If you can sit with me a minute, that helps. I can speak for myself. I just don't want to do it standing alone at that door.",
+          "no": "Det hjelper hvis du sitter hos meg litt. Jeg kan snakke for meg selv. Jeg vil bare slippe å stå alene i den døra."
+        },
+        "more": {
+          "en": "When I can't get the words out I look down and line up my boots. If I do that, give me a breath. I'll look up again.",
+          "no": "Når ordene setter seg fast, ser jeg ned og setter støvlene pent på rekke. Gi meg et pust hvis jeg gjør det. Jeg ser opp igjen."
+        },
+        "privateMemory": {
+          "en": "After my shift I usually go straight home. Today I stayed on that crate. It was easier to stay once there were three of us sitting here.",
+          "no": "Etter vakta pleier jeg å gå rett hjem. I dag ble jeg sittende på den kassa. Det ble lettere å bli her da vi var tre."
+        }
+      }
+    ]
+  },
+  "mio": {
+    "voice": "Seventeen, lives upstairs with Iben and the player. Likes to make himself useful without making anyone feel in debt. Jokes about little domestic things. In the opening he is excited about supper. No premonitions or messages from the future.",
+    "limit": "His playable memories belong to the flat before the noodle run. He knows who owns the jacket and where he intends to go. He cannot know anything about the later search or the account being read.",
+    "pause": {
+      "en": "Go on. The noodles can survive another ten seconds.",
+      "no": "Bare fortsett. Nudlene tåler ti sekunder til."
+    },
+    "topics": [
+      {
+        "name": "Supper upstairs",
+        "pattern": "\\b(?:food|dinner|noodles|spicy|home|family|friend|friends|mat|middag|nudler|sterk|hjem|familie|venner)\\b",
+        "first": {
+          "en": "I get the spicy noodles. Iben says she doesn't like them, then eats half of mine. I've brought three boxes this time. Science experiment.",
+          "no": "Jeg tar de sterke nudlene. Iben sier at hun ikke liker dem, så spiser hun halve porsjonen min. Jeg har tatt med tre bokser denne gangen. Et forsøk."
+        },
+        "more": {
+          "en": "We keep a spare fork on the windowsill. Nobody knows why the other ones vanish. I have my suspicions about Iben's backpack.",
+          "no": "Vi har en ekstra gaffel i vinduskarmen. Ingen skjønner hvor de andre blir av. Jeg har mine mistanker om ryggsekken til Iben."
+        },
+        "privateMemory": {
+          "en": "I like it when somebody saves me a seat. Makes these cold rooms feel like they belong to us.",
+          "no": "Jeg liker at noen holder av en plass til meg. Da føles de kalde rommene litt mer som våre."
+        }
+      },
+      {
+        "name": "Things worth keeping",
+        "pattern": "\\b(?:patch|sew|sewing|stitch|thread|violet|purple|mend|mum|mother|lapp|lappen|sy|sydde|tråd|lilla|mor|mamma)\\b",
+        "first": {
+          "en": "Mum taught me to stitch on a tea towel. One job I can do with cold hands, if neither of you makes me laugh halfway through.",
+          "no": "Mamma lærte meg å sy på et kjøkkenhåndkle. Det klarer jeg med kalde hender, hvis ikke en av dere får meg til å le underveis."
+        },
+        "more": {
+          "en": "I draw the monsters' teeth on bus adverts. Iben draws the bodies. Good thing teeth don't have to match. My stitches never do.",
+          "no": "Jeg tegner monstertennene på bussreklamene. Iben tegner kroppene. Fint at tenner ikke trenger å passe sammen. Stingene mine gjør aldri det."
+        },
+        "privateMemory": {
+          "en": "First winter here I split my only coat. Iben sat with me the whole time Mum helped me fix it. I've remembered that longer than how to do the stitch.",
+          "no": "Den første vinteren her revnet den eneste jakka mi. Iben satt hos meg hele tida mens mamma hjalp meg å lappe den. Det husker jeg bedre enn selve stinget."
+        }
+      }
+    ]
+  },
+  "grief": {
+    "name": "After Ren speaks",
+    "pattern": "\\b(?:feel|feeling|worried|afraid|scared|okay|ok|miss him|how are you|stay with you|føler|redd|urolig|bekymret|savner|går det bra|hvordan går det|bli hos deg)\\b",
+    "first": {
+      "en": "I'm glad you asked. I heard what Ren said. Part of me is still listening for Mio's feet on the stairs. Can we sit here a minute?",
+      "no": "Fint at du spør. Jeg hørte hva Ren sa. En del av meg lytter fortsatt etter skrittene til Mio i trappa. Kan vi sitte her litt?"
+    },
+    "more": {
+      "en": "I keep thinking about the empty chair. I don't know what to do with it yet. Stay with me when we get home?",
+      "no": "Jeg tenker stadig på den tomme stolen. Jeg vet ikke hva jeg vil gjøre med den ennå. Blir du hos meg når vi kommer hjem?"
+    },
+    "privateMemory": {
+      "en": "I was going to say something clever so you wouldn't worry about me. I can't today. I need you.",
+      "no": "Jeg hadde tenkt å si noe smart så du slapp å bekymre deg for meg. Jeg klarer det ikke i dag. Jeg trenger deg."
+    }
+  }
+}

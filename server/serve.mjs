@@ -4,7 +4,7 @@ import {createReadStream,existsSync} from "node:fs";
 import {stat} from "node:fs/promises";
 import {pipeline} from "node:stream/promises";
 import {fileURLToPath,pathToFileURL} from "node:url";
-import {answerDialogue} from "./dialogue.mjs";
+import {answerDialogue, DEFAULT_DIALOGUE_MODEL} from "./dialogue.mjs";
 
 const files = new Map(Object.entries({
   "index.html":"text/html; charset=utf-8","index.js":"text/javascript; charset=utf-8",
@@ -52,7 +52,7 @@ export function createApp(options={}) {
         return json(res,403,{error:"Open the game on this computer."});
       const url=new URL(req.url,"http://"+host);
       if (req.method==="GET" && ["/health","/api/health"].includes(url.pathname)) {
-        return json(res,200,{service:"last-seen-now",mode:options.apiKey?"ai":"local",usage:{...usage,scope:"since_startup"}});
+        return json(res,200,{service:"last-seen-now",mode:options.apiKey?"ai":"local",model:options.apiKey?(options.model??DEFAULT_DIALOGUE_MODEL):null,usage:{...usage,scope:"since_startup"}});
       }
       if (url.pathname==="/api/dialogue" && req.method==="POST") {
         const input=await readRequest(req);
@@ -94,7 +94,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const credentials=new URL("../../brookmere/.env.local",import.meta.url);
   if (!offline && !process.env.OPENAI_API_KEY && existsSync(credentials)) process.loadEnvFile(fileURLToPath(credentials));
   const port=Number(process.env.LAST_SEEN_PORT??8874);
-  const app=createApp({apiKey:offline?"":process.env.OPENAI_API_KEY,model:process.env.LAST_SEEN_MODEL??"gpt-4.1-mini"});
+  const app=createApp({apiKey:offline?"":process.env.OPENAI_API_KEY,model:process.env.LAST_SEEN_MODEL??DEFAULT_DIALOGUE_MODEL});
   app.on("error",error=>{console.error(error.code==="EADDRINUSE"?"The local game port is in use.":"The game server could not start.");process.exitCode=1;});
   app.listen(port,"127.0.0.1",()=>console.log("Last Seen: Now | http://127.0.0.1:"+app.address().port+"/"));
 }

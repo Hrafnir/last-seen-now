@@ -4,7 +4,7 @@ const pair = (en, no) => ({en, no});
 // available knowledge is sent to the model.
 export const residents = {
   mio: {
-    name: "Mio", voice: "A seventeen-year-old mending a friend's jacket on the kitchen floor on Tuesday. Fast comic timing, fond of the player and Iben. You are present, alive and about to pick up noodles.",
+    name: "Mio", voice: "A seventeen-year-old borrowing the player's yellow jacket for a ten-minute noodle run. Lives with the player and Iben. Fast comic timing.",
     hello: pair("Hold still. You're moving your elbow and you're not even wearing the jacket.", "Sitt stille. Du beveger albuen selv om du ikke har på deg jakka."),
     life: pair("Mum taught me to stitch on a tea towel. Elbows, as you can see, were not on the syllabus.", "Mamma lærte meg å sy på et kjøkkenhåndkle. Som du ser, sto ikke albuer på pensum."),
     close: pair("First winter here I split my only coat. Iben sat with me in the laundry for two hours while Mum showed me how to mend it. That's why I'll always fix yours.", "Den første vinteren her revnet den eneste kåpa mi. Iben satt med meg på vaskeriet i to timer mens mamma lærte meg å lappe den. Derfor fikser jeg alltid din."),
@@ -22,7 +22,7 @@ export const residents = {
     edge: pair("Hey. You can be mad about Mio. Don't take it out on me.", "Du. Du kan godt være sint for det med Mio. Ikke la det gå ut over meg.")
   },
   vesper: {
-    name: "Vesper", voice: "Nineteen, goth kiosk worker. Wears chipped black nail varnish and knows everyone's usual order. Sceptical about management, observant with people. Dry humour, with a warm exception for local kids.",
+    name: "Vesper", voice: "Nineteen, goth kiosk worker, dry humour, knows everyone's usual order. On Thursday night a woman from the laundry handed you a yellow jacket. You don't know her name. On Friday you saw the missing poster and texted Iben about the jacket in your lost-property locker. Mio's visit to buy noodles was on Tuesday, not Thursday.",
     hello: pair("There's a patch under the awning where it only rains on Tuesdays. You're in luck.", "Under markisa er det en flekk der det bare regner på tirsdager. Du har flaks."),
     life: pair("I paint my nails black on break. The till chips one every shift. At this point it's my time sheet.", "Jeg lakker neglene svarte i pausen. Kassa tar en flik hver vakt. Nå fungerer det som timeliste."),
     close: pair("I've worked this till since I was sixteen. Mio saved me a seat at his first terrible rooftop gig. Nobody else at work even knows I play bass.", "Jeg har stått i denne kassa siden jeg var seksten. Mio sparte en plass til meg på sin første elendige takkonsert. Ingen på jobb vet engang at jeg spiller bass."),
@@ -49,8 +49,8 @@ export const residents = {
     edge: pair("Volume is already adequate. Please address the substance of the report.", "Lydstyrken er allerede tilstrekkelig. Vennligst hold deg til saken.")
   },
   ren: {
-    name: "Ren", voice: "A young adult night-shift apprentice at the laundry yard. Knows Mio by name and returned the jacket. Tired, frightened of speaking up, relieved the kids came together. Direct and compassionate. Let silences stand. No violent description. Source is limited to the facts granted.",
-    hello: pair("The kid who fixed that yellow sleeve. You know him? Sit with me a second.", "Han som fikset det gule ermet. Kjenner dere ham? Sett dere her litt."),
+    name: "Ren", voice: "Young adult on the laundry night shift. You know Mio from crate deliveries. You found the borrowed jacket in the laundry and handed it to Vesper Thursday night. You saw Mio on Tuesday. Tired, frightened of speaking up, relieved the kids came together. Direct, compassionate. No violent description. Source is limited to the facts granted.",
+    hello: pair("I took that jacket to Vesper on Thursday. I hoped his friends would find it. You can sit here with me.", "Jeg leverte den jakka til Vesper på torsdag. Jeg håpet vennene hans ville finne den. Dere kan sitte her sammen med meg."),
     life: pair("I do the night shift. Mio brought our empty crates back and always counted them twice. His numbers were better than mine.", "Jeg tar nattskiftet. Mio pleide å levere tomkassene våre og telle dem to ganger. Han var flinkere med tall enn meg."),
     close: pair("My first job was bringing crates back, the same as Mio. I took that jacket to the kiosk because I recognised the patch. Someone in the district would come looking for it.", "Min første jobb var å levere tomkasser, akkurat som Mio. Jeg tok jakka med til kiosken fordi jeg kjente igjen lappen. Noen her i bydelen ville lete etter den."),
     focus: pair("I handed the jacket in. I can tell you what I know. One question at a time, please.", "Det var jeg som leverte inn jakka. Jeg kan fortelle hva jeg vet. Ett spørsmål om gangen, vær så snill."),
@@ -61,12 +61,12 @@ export const residents = {
 
 export const evidence = {
   vesper_saw: {
-    actor:"vesper", requires:"scanned", topic:"the last time you actually saw Mio, his visit, destination, what he did or whether only his card was read",
+    actor:"vesper", requires:"scanned", topic:"who brought the jacket to your kiosk on Thursday, or the last time you saw Mio in person on Tuesday, his visit, his destination or his card",
     line:pair("I saw Mio myself on Tuesday. He asked for two forks because Iben always snaps hers, then went outside to Bo and his bike.", "Jeg så Mio selv på tirsdag. Han ba om to gafler fordi Iben alltid knekker sin. Så gikk han ut til Bo og sykkelen hans.")
   },
   bo_gate: {
     actor:"bo", requires:"vesper_saw", topic:"Mio's visit, his whereabouts, your bike, or what you saw after he left the kiosk",
-    line:pair("Mio put my chain back on that Tuesday. Then I watched him walk through the returns gate at the laundry. I was still holding his oily rag.", "Mio satte kjedet mitt på igjen den tirsdagen. Så så jeg ham gå gjennom returporten ved vaskeriet. Jeg holdt fortsatt i den oljete kluten hans.")
+    line:pair("On Tuesday Mio held my back wheel while I fixed the chain. Then I saw him go through the laundry return gate, where we take the empty crates. That's the last place I saw him.", "Tirsdag holdt Mio bakhjulet mens jeg fikset kjedet. Etterpå så jeg ham gå gjennom returporten til vaskeriet, der vi leverer tomkasser. Det var siste gang jeg så ham.")
   },
   ren_witness: {
     actor:"ren", requires:"gate_open", topic:"what happened to Mio, what you witnessed, or offering you space to tell the kids",

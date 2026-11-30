@@ -25,6 +25,10 @@ func draw(game, page: String) -> void:
 	match page:
 		"clues":
 			col.add_child(UI.label(Story.objective(game.state),21,UI.LIME))
+			var comic := UI.button(game.say("Reread the opening comic","Les åpningstegneserien igjen"),game.review_comic,false,true)
+			comic.name = "ReviewComic"
+			comic.disabled = game.busy
+			col.add_child(comic)
 			show_evidence(game,col,Story.evidence(game.state))
 		"context":
 			col.add_child(UI.label(Story.prompt_for(game.active_actor,game.state),21,UI.LIME))
@@ -57,7 +61,7 @@ func draw(game, page: String) -> void:
 			replay.disabled = game.busy
 			col.add_child(replay)
 		"replay":
-			col.add_child(UI.label(game.say("Return to the kitchen with Mio. Earlier writing stays in your export. Would you like to carry your notes and pinned evidence into the next run?","Gå tilbake til kjøkkenet med Mio. Tidligere tekster blir med i eksporten. Vil du ta med notater og festede spor videre?"),22))
+			col.add_child(UI.label(game.say("Start again on the night Mio borrowed your jacket. Earlier writing stays in your export. Would you like to carry your notes and pinned evidence into the next run?","Start på nytt den kvelden Mio lånte jakka di. Tidligere tekster blir med i eksporten. Vil du ta med notater og festede spor videre?"),22))
 			col.add_child(UI.button(game.say("Keep my case notes","Behold saksnotatene mine"),game.restart.bind(true),true))
 			col.add_child(UI.button(game.say("Start with a fresh casebook","Start med en tom saksbok"),game.restart.bind(false)))
 
@@ -135,8 +139,11 @@ func show_language(game, col: VBoxContainer) -> void:
 		c.add_child(UI.label(game.say("%s words × %s language × %s effect = %s XP","%s ord × %s språk × %s effekt = %s XP") % [number(t.words),number(t.quality),number(t.effect),number(t.points)],18,UI.LIME))
 		if t.get("feedback","") != "": c.add_child(UI.label(str(t.feedback),18,UI.MUTED))
 		if int(t.effect) > 1: c.add_child(UI.label(game.say("Effect bonus for advancing the case.","Effektbonus for å føre saken videre."),15,UI.APRICOT))
-		var mode := str(t.get("mode",""))
-		if mode == "local" or mode == "fallback": c.add_child(UI.label(game.say("Local dialogue feedback","Lokal dialogvurdering"),14,UI.MUTED))
+		match t.get("reply_source", ""):
+			"ai": c.add_child(UI.label(game.say("Reply written by AI", "Replikk skrevet av KI"),14,UI.MUTED))
+			"authored": c.add_child(UI.label(game.say("Scripted story reply", "Replikk fra manus"),14,UI.MUTED))
+			"local": c.add_child(UI.label(game.say("Built-in dialogue", "Innebygd dialog"),14,UI.MUTED))
+		if t.get("mode","") in ["local","fallback"]: c.add_child(UI.label(game.say("Local language feedback","Lokal språktilbakemelding"),14,UI.MUTED))
 
 func number(value: Variant) -> String:
 	return str(int(value)) if float(value) == float(int(value)) else str(value)

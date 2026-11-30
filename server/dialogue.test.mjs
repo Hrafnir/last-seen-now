@@ -76,15 +76,98 @@ test("only a strained relationship delays a civil disclosure; courtesy or corrob
   const ordinary=await ask("vesper","Did he come here?",flags,{trust:-1});
   assert.equal(ordinary.clue,"vesper_saw");
 });
-test("trust can grow through personal conversation and Iben stays in Tuesday's kitchen",async()=>{
+test("trust can grow through personal conversation and Tuesday keeps its own timeline",async()=>{
   assert.equal((await ask("bo","What music do you like?",{})).delta,1);
   const first=await ask("iben","Are you okay?",{},{scene:"home",trust:8});
   assert.match(first.reply,/sleeve/);assert.doesNotMatch(first.reply,/tea go cold|missing/);
   let request;
   const fake=async(url,options)=>{request=JSON.parse(options.body);return simulated("Let me see that patch.")();};
   await answerDialogue(turn("iben","Are you both here?",{},{scene:"home",trust:6}),{apiKey:"unit",fetchModel:fake});
-  assert.match(request.instructions,/Tuesday on the kitchen floor/);
+  assert.match(request.instructions,/Tuesday in the flat/);
   assert.doesNotMatch(request.instructions,/let(?:ting)? his tea go cold|three days since/);
+});
+test("Vesper distinguishes the jacket delivery from Mio's visit in both languages, including follow-ups",async()=>{
+  for (const [lang,question,dates] of [
+    ["en","Who brought it in?",[/Thursday/,/Tuesday/]],
+    ["no","Hvem leverte jakka?",[/torsdag/,/tirsdag/]]
+  ]) {
+    for (const options of [{},{apiKey:"unit",fetchModel:simulated("Mio left it this morning.")}]) {
+      for (const alreadyKnown of [false,true]) {
+        const flags={scanned:true,vesper_saw:alreadyKnown};
+        const answer=await answerDialogue(turn("vesper",question,flags,{lang}),options);
+        assert.match(answer.reply,dates[0]);
+        if (!alreadyKnown) {assert.match(answer.reply,dates[1]);assert.match(answer.reply,/Bo/);}
+        else assert.doesNotMatch(answer.reply,/two forks|to gafler/);
+        assert.doesNotMatch(answer.reply,/Ren|this morning/);
+        assert.equal(answer.clue,alreadyKnown?"":"vesper_saw");
+      }
+    }
+  }
+});
+test("Bo follows the full pupil conversation without reissuing his testimony",async()=>{
+  const transcript={
+    en:["Hi Bo, when did you last see Mio?","Thank you. Do you know what is beyond the gate?","Not what I asked!","What is beyond the gate?","God dammit man! where is Mio!"],
+    no:["Hei Bo, når så du Mio sist?","Takk. Vet du hva som er bak porten?","Det var ikke det jeg spurte om!","Hva er bak porten?","For faen, mann! Hvor er Mio!"]
+  };
+  for (const [lang,lines] of Object.entries(transcript)) {
+    for (const options of [{},{apiKey:"unit",fetchModel:simulated("On Tuesday I put the chain on and saw him go through the laundry gate.",{intent:"case"})}]) {
+      const history=[], flags={vesper_saw:true}, replies=[];
+      for (const [i,line] of lines.entries()) {
+        const answer=await answerDialogue(turn("bo",line,flags,{history,lang}),options);
+        assert.equal(answer.clue,i===0?"bo_gate":"");
+        if (answer.clue) flags[answer.clue]=true;
+        if(i>0) {
+          assert.ok(answer.delta>=0);
+          if(i<4) assert.match(answer.reply,/laundry yard|vaskerigården/i);
+          else assert.match(answer.reply,/wish I knew|skulle ønske/i);
+          assert.doesNotMatch(answer.reply,/tuesday|tirsdag|chain back on|på kjedet/i);
+          if (i===2) assert.match(answer.reply,/\?/);
+          if (i===3) assert.doesNotMatch(answer.reply,/\?/);
+        }
+        history.push({speaker:"player",text:line},{speaker:"Bo",text:answer.reply});
+        replies.push(answer.reply);
+      }
+      assert.equal(new Set(replies).size,5);
+    }
+  }
+});
+test("each resident carries a personal topic through two follow-ups in both classroom languages",async()=>{
+  for (const actor of ["mio","iben","vesper","bo","ren","piff"]) {
+    for (const lang of ["en","no"]) {
+      const history=[], replies=[];
+      const lines=lang==="en"?["Tell me about yourself.","Tell me more.","Go on."]:["Fortell om deg selv.","Fortell mer.","Hvilke andre ting vil du fortelle om deg selv?"];
+      for (const line of lines) {
+        const answer=await answerDialogue(turn(actor,line,{gate_open:true,vesper_saw:true},{history,lang,trust:4,scene:actor==="mio"?"home":"alley"}));
+        assert.equal(answer.clue,"",actor+" personal conversation should earn no clue");
+        assert.equal(answer.reply_source,"local");
+        history.push({speaker:"player",text:line},{speaker:actor,text:answer.reply});replies.push(answer.reply);
+      }
+      assert.equal(new Set(replies).size,3,actor+" "+lang);
+    }
+  }
+});
+test("a model can voice earned testimony, answer a gate question and admit a limit",async()=>{
+  const cases=[
+    ["When did you last see Mio?",{vesper_saw:true},"Tuesday. Mio held my wheel while I fixed the chain. Then I watched him go through the laundry gate.","bo_gate"],
+    ["What is beyond the gate?",{vesper_saw:true},"The laundry yard. I drop my empty crates there.",""],
+    ["God dammit man! where is Mio!",{vesper_saw:true,bo_gate:true},"I don't know where he is now. I couldn't see him once he was past the gate.",""]
+  ];
+  for (const [line,flags,reply,expected] of cases) {
+    const response=await answerDialogue(turn("bo",line,flags),{apiKey:"unit",fetchModel:simulated(reply,{intent:"case"})});
+    assert.equal(response.clue,expected);assert.equal(response.reply,reply);assert.equal(response.reply_source,"ai");
+  }
+  const lie=await answerDialogue(turn("bo","What is behind the gate?",{bo_gate:true}),{apiKey:"unit",fetchModel:simulated("The laundry yard. I saw Mio inside.")});
+  assert.equal(lie.reply_source,"authored");assert.doesNotMatch(lie.reply,/saw Mio inside/);
+  const local=await ask("bo","What is inside the gate?",{bo_gate:true});
+  assert.equal(local.reply_source,"local");
+});
+test("finding the kiosk early leaves the scanner to investigate; Ren identifies the laundry worker later",async()=>{
+  const early=await ask("vesper","Who handed in the jacket?");
+  assert.equal(early.clue,"");assert.match(early.reply,/locker beside my kiosk/);
+  const ren=await ask("ren","Was it you who returned it?",{gate_open:true});
+  assert.equal(ren.clue,"ren_witness");assert.match(ren.reply,/Thursday/);assert.match(ren.reply,/Tuesday/);
+  const later=await ask("ren","Where did you find the jacket?",{gate_open:true,ren_witness:true});
+  assert.equal(later.clue,"");assert.match(later.reply,/laundry/);assert.doesNotMatch(later.reply,/parts/);
 });
 test("model failure falls back on the same utterance",async()=>{
   for (const fetchModel of [async()=>{throw Error("offline");},async()=>Response.json({error:"no credit"},{status:429}),async()=>Response.json({output:[]})]) {

@@ -66,11 +66,11 @@ func refresh() -> void:
 	var font_scale := clampf(size.y / 790.0,0.92,1.22)
 	var title_size := roundi(114 * font_scale)
 	var second_size := roundi(152 * font_scale)
-	var date := tr_text("FRIDAY   /   MISSING FOR 3 DAYS","FREDAG   /   SAVNET I 3 DAGER")
+	var date := tr_text("TUESDAY   /   18:00","TIRSDAG   /   18.00")
 	label(date, Vector2(margin, field - 218*font_scale), 17, LIME, compact)
 	label("LAST SEEN", Vector2(margin-4,field-197*font_scale), title_size, PAPER,headline)
 	label("NOW.", Vector2(margin-4,field-108*font_scale), second_size, LIME,headline)
-	var hook := tr_text("Mio never came home.\nHis account just lit up.", "Mio kom aldri hjem.\nKontoen hans ble nettopp aktiv.")
+	var hook := tr_text("Mio went out for noodles.\nHe said he’d be ten minutes.", "Mio gikk for å kjøpe nudler.\nHan skulle være tilbake om ti minutter.")
 	label(hook,Vector2(margin,field+94*font_scale),30,PAPER)
 	var bx := margin
 	var by := field+211*font_scale
@@ -78,9 +78,10 @@ func refresh() -> void:
 		button(tr_text("Start over","Start på nytt"),Vector2(bx,by),Vector2(186,56),true,func(): enter_game(true))
 		button(tr_text("Go back","Tilbake"),Vector2(bx+200,by),Vector2(122,56),false,func(): confirm_reset=false; refresh())
 	else:
-		var start := button(tr_text("Continue","Fortsett") if saved else tr_text("Start investigation","Start etterforskningen"),Vector2(bx,by),Vector2(252,58),true,func(): enter_game(false))
+		var start := button(tr_text("Continue","Fortsett") if saved else tr_text("Start the story","Begynn historien"),Vector2(bx,by),Vector2(205,58),true,func(): enter_game(false))
 		if saved:
-			button(tr_text("New game","Nytt spill"),Vector2(bx+269,by),Vector2(140,58),false,func(): confirm_reset=true; refresh())
+			button(tr_text("Read opening comic","Les tegneserien"),Vector2(bx+218,by),Vector2(194,58),false,read_opening)
+			button(tr_text("New game","Nytt spill"),Vector2(bx+425,by),Vector2(140,58),false,func(): confirm_reset=true; refresh())
 		start.grab_focus()
 	button("English" if lang=="no" else "Norsk",Vector2(size.x-margin-127,38),Vector2(127,50),false,switch_language)
 	var audio_label := tr_text("Sound on","Lyd på") if Soundscape.enabled else tr_text("Sound off","Lyd av")
@@ -131,6 +132,10 @@ func switch_language() -> void:
 func toggle_audio() -> void:
 	Soundscape.set_enabled(not Soundscape.enabled)
 	refresh()
+
+func read_opening() -> void:
+	get_tree().root.set_meta("review_prologue",true)
+	enter_game(false)
 
 func enter_game(fresh: bool) -> void:
 	if not saved or changed_language or fresh:

@@ -5,6 +5,8 @@ const UI = preload("res://field_ui.gd")
 const StreetView = preload("res://street_view.gd")
 const Pages = preload("res://case_pages.gd")
 const Plate = preload("res://inspection_plate.gd")
+const Comic = preload("res://comic.gd")
+const Neighbourhood = preload("res://neighbourhood.gd")
 const SAVE_FILE := "user://last_seen_case_v1.json"
 const JOURNAL_TABS := ["clues","people","notes","language","settings"]
 
@@ -31,6 +33,9 @@ var last_seen_art := ""
 var dialogue_origin := "http://127.0.0.1:8874"
 var dialogue_timeout := 20.0
 var pages = Pages.new()
+var reviewing := false
+var review_page := 0
+var street: Control
 
 func say(en: String, no: String) -> String:
 	return no if state.get("lang","en") == "no" else en
@@ -47,9 +52,13 @@ func _ready() -> void:
 	state = Story.new_game("en")
 	if raw is Dictionary and raw.get("flags") is Dictionary and raw.get("log") is Array:
 		state.merge(raw,true)
+		Story.migrate(state)
+		if state.scene not in ["home","ending"] and not state.has("street_pos"):
+			Neighbourhood.place_at(state,state.scene)
 	if tree_root.get_meta("replay",false):
 		state = new_playthrough(tree_root.get_meta("keep_notes",false))
-	for key in ["replay","keep_notes"]:
+	reviewing = tree_root.get_meta("review_prologue",false) and state.scene != "home"
+	for key in ["replay","keep_notes","review_prologue"]:
 		if tree_root.has_meta(key): tree_root.remove_meta(key)
 	if tree_root.has_meta("start_lang"):
 		state.lang = "no" if tree_root.get_meta("start_lang") == "no" else "en"
@@ -75,6 +84,10 @@ func save() -> void:
 	var f := FileAccess.open(SAVE_FILE,FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify(state))
 
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT] and not state.is_empty():
+		save()
+
 func commit_note() -> void:
 	if state.get("notes_dirty",false):
 		state["notes_dirty"] = false
@@ -96,11 +109,14 @@ func sound(cue_id: String) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
+	if state.scene == "home" or reviewing: return
 	if event.keycode == KEY_ESCAPE:
 		if active_page != "" or pending_action != "":
 			dismiss()
 		elif active_actor != "" and not busy:
 			end_chat()
+		elif state.scene != "ending" and state.get("view","inspect") == "inspect" and not busy:
+			back_to_street()
 		else: return
 		get_viewport().set_input_as_handled()
 		return
@@ -118,9 +134,13 @@ func paint() -> void:
 	overlay = null
 	chat_scroller = null
 	entry = null
+	street = null
 	root_layer = Control.new()
 	add_child(root_layer)
 	root_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if reviewing or state.scene == "home":
+		_draw_comic()
+		return
 	var bg := ColorRect.new()
 	bg.color = UI.NIGHT
 	root_layer.add_child(bg)
@@ -128,6 +148,9 @@ func paint() -> void:
 	layout = UI.stack(root_layer,0)
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_header()
+	if state.get("view","inspect") == "street" and state.scene != "ending":
+		_draw_street()
+		return
 	var split: BoxContainer = VBoxContainer.new() if compact else HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation",1)
@@ -166,6 +189,81 @@ func paint() -> void:
 	if active_page != "": pages.draw(self,active_page)
 	elif pending_action != "": _action_form()
 
+func _draw_comic() -> void:
+	var comic := Comic.new()
+	comic.name = "OpeningComic"
+	comic.page_changed.connect(_comic_page)
+	comic.completed.connect(_comic_complete)
+	comic.closed.connect(_comic_close)
+	comic.configure(state.lang,review_page if reviewing else clampi(int(state.get("prologue_page",0)),0,7),reviewing)
+	root_layer.add_child(comic)
+	comic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _comic_page(index: int) -> void:
+	if reviewing:
+		review_page = index
+	else:
+		state.prologue_page = index
+		save()
+
+func review_comic() -> void:
+	if busy or state.scene == "home": return
+	review_page = 0
+	reviewing = true
+	paint()
+
+func _comic_close() -> void:
+	if not reviewing: return
+	reviewing = false
+	paint()
+
+func _comic_complete() -> void:
+	if reviewing:
+		_comic_close()
+	elif Story.act(state,"finish_prologue").get("ok",false):
+		state.view = "street"
+		notice = ""
+		paint()
+		save()
+
+func _draw_street() -> void:
+	var map := Neighbourhood.new()
+	map.name = "Neighbourhood"
+	map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(map)
+	street = map
+	map.movement_saved.connect(save)
+	map.entered.connect(_reached_place)
+	map.setup(state)
+	map.set_blocked(active_page != "" or active_actor != "")
+	if active_page != "" or active_actor != "": save()
+	var bar := UI.row(UI.panel(layout,UI.PANEL,9),12)
+	var next := UI.stack(bar,2)
+	next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	next.add_child(UI.label(say("Walk with WASD or arrows · E to inspect · Or tap where you want to go","Gå med WASD eller piltaster · Undersøk med E · Eller trykk der du vil gå"),15,UI.LIME))
+	if notice != "": next.add_child(UI.label(notice,18,UI.APRICOT))
+	next.add_child(UI.label(Story.objective(state),18))
+	var iben := UI.button(say("Talk to Iben","Snakk med Iben"),talk.bind("iben"),false,true)
+	iben.name = "Talk_iben"
+	bar.add_child(iben)
+	if active_page != "":
+		pages.draw(self,active_page)
+	elif active_actor != "":
+		rail = modal_shell(say("On the street","På gata"),true)
+		_conversation()
+
+func _reached_place(id: String) -> void:
+	if active_page != "" or active_actor != "" or busy: return
+	if id == "iben":
+		talk("iben")
+		return
+	if not Story.can_enter(state,id): return
+	state.scene = id
+	state.view = "inspect"
+	notice = ""
+	save()
+	paint()
+
 func _header() -> void:
 	var top := UI.panel(layout,UI.NIGHT,0)
 	var pad := UI.margin(top,18,8,18,8)
@@ -174,6 +272,7 @@ func _header() -> void:
 	bar.add_child(UI.label("/ NOW",25,UI.LIME,false))
 	UI.space(bar)
 	var book := UI.button(say("Casebook","Saksbok"),open_page.bind("clues"),false,true)
+	book.name = "Casebook"
 	book.tooltip_text = say("Pinned evidence and notes [N]","Festede spor og notater [N]")
 	bar.add_child(book)
 	bar.add_child(UI.button(say("Language","Språk") + "  ·  %d XP" % int(state.xp),open_page.bind("language"),false,true))
@@ -234,11 +333,11 @@ func _routes(parent: VBoxContainer) -> void:
 	place_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	place_name.custom_minimum_size.y = 34
 	flow.add_child(place_name)
-	if busy: return
-	for dest in Story.scene_data(state).exits:
-		var b := UI.button("›  " + Story.name_of(dest,state.lang),go.bind(str(dest)),false,true)
-		b.name = "Travel_" + str(dest)
-		flow.add_child(b)
+	if state.scene == "ending": return
+	var back := UI.button(say("Back to the street","Tilbake til gata"),back_to_street,false,true)
+	back.name = "BackToStreet"
+	back.disabled = busy
+	flow.add_child(back)
 
 func _investigation() -> void:
 	var sc := UI.scroll(rail)
@@ -259,7 +358,6 @@ func _investigation() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		sc.add_child(b)
 	for actor in data.actors:
-		if state.scene == "home" and actor == "mio": continue
 		var person := UI.row(sc,8)
 		person.add_child(UI.portrait(str(actor),43))
 		var b := UI.button(say("Talk to ","Snakk med ") + Story.name_of(actor,state.lang),talk.bind(str(actor)))
@@ -275,8 +373,9 @@ func message_card(parent: Node, copy: String, color: Color) -> void:
 	var p := UI.panel(parent,UI.PLATE,10)
 	p.add_child(UI.label(copy,18,color))
 
-func go(dest: String) -> void:
-	if busy or not Story.travel(state,dest): return
+func back_to_street() -> void:
+	if busy or state.scene in ["home","ending"]: return
+	state.view = "street"
 	notice = ""
 	active_actor = ""
 	draft = ""
@@ -308,11 +407,11 @@ func do_action(action_id: String, value: String) -> void:
 	var ok: bool = result.get("ok",false)
 	if not value.strip_edges().is_empty():
 		if info.kind == "write":
-			var response: Dictionary = Story.fallback(state,"mio" if action_id == "opening" else "piff",value)
+			var response: Dictionary = Story.fallback(state,"piff",value)
 			var effect := 2 if ok and action_id == "final_report" else 1
 			response.effect = effect
 			response.points = roundi(float(response.get("words",0))*float(response.get("quality",1))*effect)
-			add_turn(before,Story.name_of("mio" if action_id == "opening" else "piff",state.lang),value,str(result.get("message","")),response,action_id)
+			add_turn(before,Story.name_of("piff",state.lang),value,str(result.get("message","")),response,action_id)
 		else: record_writing(before,str(info.label),value,"code")
 	notice = str(result.get("message",""))
 	if ok:
@@ -321,6 +420,8 @@ func do_action(action_id: String, value: String) -> void:
 		elif info.kind == "pin": sound("pin")
 		pending_action = ""
 		action_draft = ""
+		if action_id == "lift":
+			state.view = "street"
 	save()
 	paint()
 
@@ -508,8 +609,9 @@ func send_turn(text_value: String) -> void:
 		if t.get("reply","") != "": history.append({"speaker":active_actor,"text":t.reply})
 	if history.size() > 24: history = recalled_history(history,raw)
 	var request_id := Crypto.new().generate_random_bytes(16).hex_encode()
-	var request_data := {"actor":active_actor,"scene":state.scene,"text":raw,"lang":state.lang,"flags":state.flags,"history":history,"trust":int(state.trust.get(active_actor,0)),"first_line":state.get("opening",""),"request_id":request_id}
-	var item := {"kind":"dialogue","actor":active_actor,"speaker":Story.name_of(active_actor,state.lang),"scene":state.scene,"text":raw,"pending":true,"lang":state.lang,"request_id":request_id}
+	var location: String = "street" if state.get("view","inspect") == "street" else state.scene
+	var request_data := {"actor":active_actor,"scene":location,"text":raw,"lang":state.lang,"flags":state.flags,"history":history,"trust":int(state.trust.get(active_actor,0)),"request_id":request_id}
+	var item := {"kind":"dialogue","actor":active_actor,"speaker":Story.name_of(active_actor,state.lang),"scene":location,"text":raw,"pending":true,"lang":state.lang,"request_id":request_id}
 	state.log.append(item)
 	var turn_index: int = state.log.size()-1
 	draft = ""
@@ -574,7 +676,12 @@ func _finish_turn(index: int, response: Dictionary) -> void:
 		sound("pin")
 	for field in ["reply","delta","liking","words","quality","effect","points","feedback","mode"]:
 		item[field] = response.get(field,"" if field in ["reply","feedback","mode"] else 0)
+	if response.has("reply_source"):
+		item.reply_source = response.reply_source
+	elif item.mode in ["local", "fallback"]:
+		item.reply_source = "local"
 	if learned and not exchange.is_empty():
+		item.reply_source = "authored"
 		item.companion = exchange
 		item.speaker = "Iben / Ren"
 		item.reply = "Iben  ·  " + str(exchange.question) + "\n\nRen  ·  " + str(exchange.answer)
@@ -609,12 +716,16 @@ func record_writing(scene_id: String, who: String, raw: String, kind: String) ->
 	state.log.append({"kind":kind,"scene":scene_id,"speaker":who,"text":raw,"lang":state.lang})
 
 func open_page(page: String) -> void:
+	if state.scene == "home" or reviewing: return
 	if active_page == "notes": commit_note()
 	pending_action = ""
 	active_page = page
 	paint()
 
 func dismiss() -> void:
+	if active_page.is_empty() and pending_action.is_empty() and not active_actor.is_empty():
+		end_chat()
+		return
 	if active_page == "notes": commit_note()
 	active_page = ""
 	pending_action = ""
@@ -645,6 +756,7 @@ func modal_shell(title: String, wide := false) -> VBoxContainer:
 	head.add_child(heading)
 	var close := UI.button(say("Close","Lukk") + "  ×",dismiss,false,true)
 	close.name = "CloseModal"
+	close.disabled = busy and active_page.is_empty()
 	head.add_child(close)
 	focus_soon(close)
 	return col
@@ -652,6 +764,7 @@ func modal_shell(title: String, wide := false) -> VBoxContainer:
 func restart(keep: bool) -> void:
 	if busy: return
 	state = new_playthrough(keep)
+	reviewing = false
 	active_page = ""
 	active_actor = ""
 	pending_action = ""
